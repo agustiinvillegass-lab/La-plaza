@@ -6,10 +6,12 @@
 
 La red de contactos que se arma en los eventos reales de la comunidad, verificada en Stellar.
 
-[![CI](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml/badge.svg)](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml)
+[![CI](https://github.com/agustiinvillegass-lab/Touchgrass/actions/workflows/ci.yml/badge.svg)](https://github.com/agustiinvillegass-lab/Touchgrass/actions/workflows/ci.yml)
 [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-7D00FF)](https://stellar.expert/explorer/testnet/contract/CB7X6WMMALJA47MX4AXQZ5ND3LWZYY42IZFQJ4I3NRWBTRTAKURQXTAG)
 [![Soroban](https://img.shields.io/badge/Soroban-SDK%2030-black)](https://developers.stellar.org/docs/build/smart-contracts/overview)
 ![Mobile first](https://img.shields.io/badge/dise%C3%B1o-mobile%20first-2ea44f)
+
+**[▶ Jugar la demo](https://touchgrass-chile.vercel.app)**
 
 [Demo](#demo) · [Cómo funciona](#cómo-funciona) · [Impacto](#impacto) · [Contrato](#el-contrato) · [Estado](#estado-del-proyecto) · [Hoja de ruta](#hoja-de-ruta)
 
@@ -86,7 +88,7 @@ Todas estas métricas se pueden leer desde el contrato o desde el explorador:
 
 ## Demo
 
-La demo está pensada primero para celular y se publica en Vercel con cada push a `main`. Cada pull request recibe su propio link de prueba.
+**https://touchgrass-chile.vercel.app** · pensada primero para celular. Se publica en Vercel con cada push a `main` y cada pull request recibe su propio link de prueba.
 
 En el evento demo, *Taller IA + Raven*, el check-in, las conexiones, el cambio de visibilidad y el mural mandan **transacciones reales a Stellar testnet**. El panel *En la red* muestra el enlace de cada una en el explorador. La cuenta es de prueba: se crea en el navegador y la financia Friendbot.
 

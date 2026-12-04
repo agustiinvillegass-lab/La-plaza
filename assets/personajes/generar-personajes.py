@@ -1,4 +1,4 @@
-"""Hallway - generador de personajes por piezas (estilo A: pixel doble, contorno tinta, 3 tonos).
+"""Touchgrass - generador de personajes por piezas (estilo A: pixel doble, contorno tinta, 3 tonos).
 Dibuja a 32x64 y exporta al doble (64x128). Uso: python3 personajes.py <carpeta_salida>"""
 from PIL import Image, ImageDraw, ImageOps
 import os, sys

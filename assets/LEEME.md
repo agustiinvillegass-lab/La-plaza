@@ -1,4 +1,4 @@
-# Arte de Hallway
+# Arte de Touchgrass
 
 Deja aquí las imágenes del juego para revisarlas e integrarlas a la demo.
 

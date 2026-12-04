@@ -1,4 +1,4 @@
-"""Hallway - arte de escenario (estilo "Noche de faroles").
+"""Touchgrass - arte de escenario (estilo "Noche de faroles").
 Pixel doble: se dibuja a resolucion nativa y se exporta x2 con vecino mas cercano.
 Contorno de 1 px nativo en tinta, 3 tonos por material, sombra fria a la izquierda,
 filo de luz calida a la derecha (el lado del farol).

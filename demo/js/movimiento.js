@@ -5,7 +5,7 @@
 (function () {
   var quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var raiz = document.documentElement;
-  window.PLAZA_MOV = { quieto: quieto };
+  window.TOUCHGRASS_MOV = { quieto: quieto };
 
   // Pausa cuando la pestaña no se ve
   document.addEventListener("visibilitychange", function () { raiz.classList.toggle("pausa", document.hidden); });
@@ -47,11 +47,11 @@
 
     // Barrido entre páginas del mismo sitio
     var cubierta = crearBarrido();
-    if (sessionStorage.getItem("plaza-barrido")) { sessionStorage.removeItem("plaza-barrido"); cubierta.classList.add("cubre"); requestAnimationFrame(function () { requestAnimationFrame(function () { cubierta.classList.remove("cubre"); }); }); }
+    if (sessionStorage.getItem("touchgrass-barrido")) { sessionStorage.removeItem("touchgrass-barrido"); cubierta.classList.add("cubre"); requestAnimationFrame(function () { requestAnimationFrame(function () { cubierta.classList.remove("cubre"); }); }); }
     document.addEventListener("click", function (ev) {
       var a = ev.target.closest("a[href]"); if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || a.target || a.hasAttribute("download")) return;
       var h = a.getAttribute("href"); if (!h || h.charAt(0) === "#" || /^(https?:|mailto:)/.test(h)) return;
-      ev.preventDefault(); try { sessionStorage.setItem("plaza-barrido", "1"); } catch (e) {}
+      ev.preventDefault(); try { sessionStorage.setItem("touchgrass-barrido", "1"); } catch (e) {}
       cubierta.classList.add("cubre"); setTimeout(function () { location.href = a.href; }, quieto ? 200 : 380);
     });
     addEventListener("pageshow", function (e) { if (e.persisted) cubierta.classList.remove("cubre"); });
@@ -72,6 +72,6 @@
     function paso(t) { if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); }
     el.textContent = "0"; requestAnimationFrame(paso);
   }
-  window.PLAZA_MOV.contar = contar;
+  window.TOUCHGRASS_MOV.contar = contar;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", listo); else listo();
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Jugar · {nombre}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Demo de Hallway: una plaza de noche para la comunidad de Stellar Chile. Camina, saluda y conecta con quien vino al evento. Todo es simulado.">
+<meta name="description" content="Demo de Touchgrass: una plaza de noche para la comunidad de Stellar Chile. Camina, saluda y conecta con quien vino al evento. Todo es simulado.">
 <meta name="theme-color">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="../img/marca/favicon.png">
@@ -18,9 +18,9 @@
 <div class="app">
   <header class="cabecera">
     <div class="contenedor">
-      <h1 class="oculto-visual">Jugar en <span data-marca="nombre">Hallway</span></h1>
+      <h1 class="oculto-visual">Jugar en <span data-marca="nombre">Touchgrass</span></h1>
       <div class="marca-bloque">
-        <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Hallway</span><span class="oculto-visual">, volver a la portada</span></a>
+        <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Touchgrass</span><span class="oculto-visual">, volver a la portada</span></a>
         <span class="etq etq--demo">Demo</span>
         <p class="origen" data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
       </div>
@@ -140,7 +140,7 @@
   // ---------- personajes (piezas de assets/personajes, ver LEEME.md) ----------
   // Cada pieza es una hoja de 512x256: 8 cuadros de 64x128 (quieto, camina 1-4, saluda 1-2, sentado) x 2 filas (frente, espalda).
   // Se dibuja a la mitad (32x64): un pixel del dibujo original = un pixel de pantalla antes del zoom. Los pies van en la fila 122.
-  const SPR = window.PLAZA_SPRITES || {};
+  const SPR = window.TOUCHGRASS_SPRITES || {};
   const OPC = {
     cuerpo: ["delgado", "medio", "ancho"], piel: [1, 2, 3, 4],
     pelo: ["corto", "melena", "largo", "afro", "tomate", "rapado"], color: ["negro", "castano", "cobrizo", "rubio", "gris", "rosado"],
@@ -238,8 +238,8 @@
     events: ["Stellar Barrio", "Coffee Break #6"], eventConns: 3, aportes: 0, zone: null,
     profile: { trabajo: "", busco: [], ofrezco: [] }, look: cleanLook(DEFAULT_LOOK),
   };
-  try { const l = JSON.parse(localStorage.getItem("la-plaza-look") || "null"); if (l) me.look = cleanLook(l); } catch (e) {}
-  function saveLook() { try { localStorage.setItem("la-plaza-look", JSON.stringify(me.look)); } catch (e) {} }
+  try { const l = JSON.parse(localStorage.getItem("touchgrass-look") || "null"); if (l) me.look = cleanLook(l); } catch (e) {}
+  function saveLook() { try { localStorage.setItem("touchgrass-look", JSON.stringify(me.look)); } catch (e) {} }
   let signedIn = false, checkedIn = false;
   const LEVELS = ["Recién llegado", "Visitante", "Vecino", "Constructor", "Referente"];
   function levelOf(p) {
@@ -251,8 +251,8 @@
     [1, 0, 0], [3, 5, 0], [3, 5, 1], [8, 15, 3], null,
   ];
   const TAGS = ["Soroban", "Frontend", "Diseño", "Producto", "Legal", "Inversión", "Equipo para hackathon", "Mentoría", "Pagos", "Comunidad"];
-  try { const s = JSON.parse(localStorage.getItem("la-plaza-perfil") || "null"); if (s && typeof s.trabajo === "string") { me.profile = { trabajo: s.trabajo.slice(0, 80), busco: (s.busco || []).filter(t => TAGS.includes(t)), ofrezco: (s.ofrezco || []).filter(t => TAGS.includes(t)) }; signedIn = !!s.signedIn; } } catch (e) {}
-  function saveProfile() { try { localStorage.setItem("la-plaza-perfil", JSON.stringify({ ...me.profile, signedIn })); } catch (e) {} }
+  try { const s = JSON.parse(localStorage.getItem("touchgrass-perfil") || "null"); if (s && typeof s.trabajo === "string") { me.profile = { trabajo: s.trabajo.slice(0, 80), busco: (s.busco || []).filter(t => TAGS.includes(t)), ofrezco: (s.ofrezco || []).filter(t => TAGS.includes(t)) }; signedIn = !!s.signedIn; } } catch (e) {}
+  function saveProfile() { try { localStorage.setItem("touchgrass-perfil", JSON.stringify({ ...me.profile, signedIn })); } catch (e) {} }
   let filterTag = "";
   let visible = true;
   const connections = [];   // {name, where, at, counts}
@@ -317,7 +317,7 @@
   function log(call) { const d = document.createElement("div"); const t = document.createElement("time"); t.textContent = hhmm(); d.append(t, document.createTextNode(call)); $("log").prepend(d); return d; }
 
   // ---------- Stellar testnet: cada acción del evento demo es una transacción real (js/red.js) ----------
-  const RED = window.HALLWAY_RED;
+  const RED = window.TOUCHGRASS_RED;
   function enRed(texto, hacer) {
     if (!RED) return;
     const d = log(texto + ": enviando a testnet…");
@@ -1168,7 +1168,7 @@
     if (!room) return;
     const z = zoneAt(Math.round(me.x), Math.round(me.y));
     const dest = me.path.length ? me.path[me.path.length - 1] : [Math.round(me.x), Math.round(me.y)];
-    room.presence({ x: dest[0], y: dest[1], c: me.color, v: visible, z: z ? z.id : null, s: me.say, st: Date.now() - (now() - me.sayAt), p: myPaints, w: [...wants].slice(-20), ci: checkedIn, pf: signedIn ? me.profile : null, lk: me.look, demo: "la-plaza" }).catch(() => {});
+    room.presence({ x: dest[0], y: dest[1], c: me.color, v: visible, z: z ? z.id : null, s: me.say, st: Date.now() - (now() - me.sayAt), p: myPaints, w: [...wants].slice(-20), ci: checkedIn, pf: signedIn ? me.profile : null, lk: me.look, demo: "touchgrass" }).catch(() => {});
   }
   const num = (v, lo, hi) => typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
   function absorb(list) {

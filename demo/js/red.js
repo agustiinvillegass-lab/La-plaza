@@ -1,6 +1,6 @@
-/* Conexión de la demo con el contrato Hallway en Stellar testnet.
+/* Conexión de la demo con el contrato Touchgrass en Stellar testnet.
    Lee demo/testnet.json (lo escribe el workflow "Desplegar en testnet") y expone
-   window.HALLWAY_RED con lecturas (simuladas en el RPC, sin costo) y escrituras
+   window.TOUCHGRASS_RED con lecturas (simuladas en el RPC, sin costo) y escrituras
    (transacciones reales en testnet, firmadas con una cuenta de prueba que vive
    en este navegador y se financia con Friendbot).
    La entrada con passkey + relayer reemplaza a la cuenta de prueba en el entregable 2. */
@@ -9,7 +9,7 @@
   var S = window.StellarSdk;
   var base = (document.currentScript && document.currentScript.src) || location.href;
   var URL_CFG = new URL("../testnet.json", base).href;
-  var CLAVE = "hallway-testnet-cuenta";
+  var CLAVE = "touchgrass-testnet-cuenta";
 
   var cfg = null, server = null, kp = null, enCurso = Promise.resolve();
 
@@ -81,15 +81,17 @@
   // Firma del QR de la puerta del evento demo (la llave es pública solo en testnet).
   async function firmaPuerta(evento) {
     var ventana = Math.floor(Date.now() / 30000);
-    var m = new Uint8Array(15 + 4 + 8);
-    m.set(new TextEncoder().encode("hallway:puerta:"), 0);
-    new DataView(m.buffer).setUint32(15, evento);
-    new DataView(m.buffer).setBigUint64(19, BigInt(ventana));
+    var prefijo = new TextEncoder().encode("touchgrass:puerta:");
+    var n = prefijo.length;
+    var m = new Uint8Array(n + 4 + 8);
+    m.set(prefijo, 0);
+    new DataView(m.buffer).setUint32(n, evento);
+    new DataView(m.buffer).setBigUint64(n + 4, BigInt(ventana));
     var puerta = S.Keypair.fromRawEd25519Seed(hex(cfg.puerta_semilla));
     return { ventana: ventana, firma: new Uint8Array(puerta.sign(m)) };
   }
 
-  window.HALLWAY_RED = {
+  window.TOUCHGRASS_RED = {
     listo: listo,
     get cfg() { return cfg; },
     get direccion() { return kp ? kp.publicKey() : null; },

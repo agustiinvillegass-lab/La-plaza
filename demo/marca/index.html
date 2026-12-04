@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marca · {nombre}</title>
-<meta name="description" content="Sistema de marca de Hallway: paleta, tipografías, componentes, estados y reglas de animación.">
+<meta name="description" content="Sistema de marca de Touchgrass: paleta, tipografías, componentes, estados y reglas de animación.">
 <meta name="theme-color" content="#141827">
 <link rel="icon" href="../img/marca/favicon.png">
 <link rel="preload" href="../fuentes/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,7 +40,7 @@
 <a class="oculto-visual" href="#contenido">Saltar al contenido</a>
 <header class="cabecera">
   <div class="contenedor">
-    <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Hallway</span></a>
+    <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Touchgrass</span></a>
     <span class="etq etq--demo">Demo</span>
     <nav aria-label="Secciones de esta página"><a href="#colores">Color</a><a href="#componentes">Piezas</a><a href="#movimiento">Movimiento</a></nav>
   </div>
@@ -216,7 +216,7 @@
       <div class="si-no"><div>Entra con tu huella</div><div class="no">Conecta tu wallet</div><div>Escanea el QR de la puerta</div><div class="no">Firma la transacción de check-in</div><div>Se apagó un farol. Prueba de nuevo.</div><div class="no">Error 500: fallo inesperado</div></div>
       <ul class="pila intro" style="padding-left:1.2em;max-width:70ch">
         <li>Hoy las acciones en la red están simuladas y las personas de ejemplo son ficticias. Se dice con la etiqueta <span class="etq etq--demo">Demo</span> y con <span class="etq etq--demo">Ejemplo</span> en cada persona.</li>
-        <li><span data-marca="nombre">Hallway</span> es un proyecto independiente de la comunidad. No es un producto oficial de Stellar ni de la Stellar Development Foundation, y no usa ni redibuja logos ajenos.</li>
+        <li><span data-marca="nombre">Touchgrass</span> es un proyecto independiente de la comunidad. No es un producto oficial de Stellar ni de la Stellar Development Foundation, y no usa ni redibuja logos ajenos.</li>
         <li>No se muestran cifras de usuarios, eventos ni alianzas que no existan. Los números del sitio son reglas del juego.</li>
       </ul>
     </div>
@@ -249,7 +249,7 @@
   document.getElementById("repite-aviso").onclick = function () { var a = document.getElementById("aviso-demo"); a.classList.remove("rebota"); void a.offsetWidth; a.classList.add("rebota"); };
   document.getElementById("repite-entrada").onclick = function () {
     var els = document.querySelectorAll("#demo-entrada [data-entra]"); els.forEach(function (e) { e.classList.remove("ya"); });
-    setTimeout(function () { els.forEach(function (e) { e.classList.add("ya"); }); document.querySelectorAll("#demo-entrada [data-cuenta]").forEach(window.PLAZA_MOV.contar); }, 120);
+    setTimeout(function () { els.forEach(function (e) { e.classList.add("ya"); }); document.querySelectorAll("#demo-entrada [data-cuenta]").forEach(window.TOUCHGRASS_MOV.contar); }, 120);
   };
 })();
 </script>

@@ -1,4 +1,4 @@
-# La Plaza (nombre de trabajo)
+# Hallway
 
 Una plaza isométrica para la comunidad de Stellar Chile. Entras con tu huella
 o la cara del celular (passkey), escaneas el QR de la puerta en los eventos,
@@ -13,7 +13,7 @@ networking verificados en la red, es el aporte de este proyecto.
 
 | Carpeta | Qué es |
 | --- | --- |
-| `contracts/plaza` | Contrato Soroban: eventos con QR de puerta, check-in con visibilidad, "juntos ahora", conexiones mutuas, progreso y niveles, aportes reconocidos, salas con requisito y mural |
+| `contracts/hallway` | Contrato Soroban: eventos con QR de puerta, check-in con visibilidad, "juntos ahora", conexiones mutuas, progreso y niveles, aportes reconocidos, salas con requisito y mural |
 | `demo/` | Demo jugable en el navegador, pensada primero para celular (`index.html` + `sprites.js`). Las acciones en la red están simuladas |
 | `assets/` | Arte: personajes pixel art por piezas, láminas y referencias |
 
@@ -52,7 +52,7 @@ también abierta como archivo. Si cambias las piezas, hay que volver a generarlo
 1. **Cuenta con passkey.** Huella o cara del celular, sin frase semilla ni
    extensión. Se usa Smart Account Kit con los contratos Smart Account de
    OpenZeppelin, como en el tutorial oficial "Build a Passkey Powered
-   Guestbook Dapp" de Stellar. Las comisiones las paga La Plaza con el
+   Guestbook Dapp" de Stellar. Las comisiones las paga Hallway con el
    OpenZeppelin Relayer.
 2. **Perfil fuera de la cadena.** Nombre, en qué trabaja, qué busca y qué
    ofrece. La persona lo cambia o lo borra cuando quiera; no queda en la red.

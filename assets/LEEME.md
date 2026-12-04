@@ -1,4 +1,4 @@
-# Arte de La Plaza
+# Arte de Hallway
 
 Deja aquí las imágenes del juego para revisarlas e integrarlas a la demo.
 

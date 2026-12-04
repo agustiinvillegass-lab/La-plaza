@@ -1,5 +1,5 @@
 # Pruebas y compilación en cada cambio.
-name: La Plaza
+name: Hallway
 
 on:
   push:

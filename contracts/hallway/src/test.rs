@@ -14,7 +14,7 @@ const FIN: u64 = INICIO + 3 * 3600;
 
 struct Ctx<'a> {
     env: Env,
-    c: PlazaClient<'a>,
+    c: HallwayClient<'a>,
     org: Address,
     puerta: SigningKey,
     taller: u32,
@@ -26,8 +26,8 @@ fn montar<'a>() -> Ctx<'a> {
     env.ledger().set_timestamp(INICIO + 600);
     let admin = Address::generate(&env);
     let org = Address::generate(&env);
-    let id = env.register(Plaza, (admin,));
-    let c = PlazaClient::new(&env, &id);
+    let id = env.register(Hallway, (admin,));
+    let c = HallwayClient::new(&env, &id);
     c.autorizar_organizador(&org, &true);
     let puerta = SigningKey::from_bytes(&[7u8; 32]);
     let taller = c.crear_evento(

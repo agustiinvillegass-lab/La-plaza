@@ -1,4 +1,4 @@
-# Personajes de La Plaza
+# Personajes de Hallway
 
 Estilo "Noche de faroles": se dibuja a 32 × 64 y se exporta al doble, **64 × 128 px**, PNG con fondo transparente. Los pies quedan en la fila 122 de la imagen; ese es el punto que se apoya en el centro de la baldosa.
 

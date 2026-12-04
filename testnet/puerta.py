@@ -4,7 +4,7 @@
   python3 puerta.py firmar SEMILLA EVENTO   -> imprime "ventana firma_hex"
 
 El mensaje firmado es el mismo que arma el contrato en `mensaje_puerta`:
-b"hallway:puerta:" || evento (u32 big endian) || ventana (u64 big endian),
+b"touchgrass:puerta:" || evento (u32 big endian) || ventana (u64 big endian),
 con ventana = segundos unix // 30.
 """
 import sys
@@ -12,7 +12,7 @@ import time
 
 from nacl.signing import SigningKey
 
-PREFIJO = b"hallway:puerta:"
+PREFIJO = b"touchgrass:puerta:"
 
 if sys.argv[1] == "nueva":
     k = SigningKey.generate()

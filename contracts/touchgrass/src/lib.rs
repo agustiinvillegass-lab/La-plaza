@@ -1,4 +1,4 @@
-//! Hallway: presencia en eventos, progreso, conexiones verificadas y salas
+//! Touchgrass: presencia en eventos, progreso, conexiones verificadas y salas
 //! para la comunidad de Stellar.
 //!
 //! - Un organizador autorizado crea un evento con horario y una "llave de
@@ -45,7 +45,7 @@ pub const VENTANA_SEG: u64 = 30;
 /// llegar a la red). Con 30 s y 3 ventanas, un QR sirve hasta ~2 minutos.
 pub const VENTANAS_ATRAS: u64 = 3;
 /// Prefijo del mensaje que firma la llave de puerta.
-pub const PREFIJO_PUERTA: &[u8] = b"hallway:puerta:";
+pub const PREFIJO_PUERTA: &[u8] = b"touchgrass:puerta:";
 
 /// Niveles: 0 Recién llegado, 1 Visitante, 2 Vecino, 3 Constructor,
 /// 4 Referente. Los nombres los pone la app.
@@ -272,10 +272,10 @@ pub struct Pintada {
 }
 
 #[contract]
-pub struct Hallway;
+pub struct Touchgrass;
 
 #[contractimpl]
-impl Hallway {
+impl Touchgrass {
     pub fn __constructor(env: Env, admin: Address) {
         let s = env.storage().instance();
         s.set(&Clave::Admin, &admin);

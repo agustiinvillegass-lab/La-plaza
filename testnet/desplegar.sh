@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Despliega Hallway en Stellar testnet y llama una vez a cada función que
+# Despliega Touchgrass en Stellar testnet y llama una vez a cada función que
 # escribe en la red. Deja el ID del contrato y los hashes en
 # demo/testnet.json (la demo lo lee) y en testnet/DESPLIEGUE.md.
 # Lo corre .github/workflows/testnet.yml; necesita stellar-cli y python3 con pynacl.
@@ -7,9 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 RED=testnet
-WASM=target/wasm32v1-none/release/hallway.wasm
+WASM=target/wasm32v1-none/release/touchgrass.wasm
 EXPLORADOR=https://stellar.expert/explorer/testnet
-NOMBRE_EVENTO="Hallway demo · Stellar Chile"
+NOMBRE_EVENTO="Touchgrass demo · Stellar Chile"
 declare -A HASH
 
 # Si algo falla, el error queda como anotación pública del run.

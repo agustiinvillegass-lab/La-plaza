@@ -1,0 +1,78 @@
+/* Portada: lo propio de esta página. Los colores, tipografías, medidas y tiempos
+   salen siempre de marca.css. En el DOM solo se animan transform y opacity;
+   la plaza se dibuja en el lienzo (js/portada.js). */
+
+/* ---------- Enlace para saltar al contenido (visible al recibir foco) ---------- */
+.salto{position:fixed;left:var(--s-2);top:var(--s-2);z-index:30;min-height:44px;display:inline-flex;align-items:center;padding:0 var(--s-3);background:var(--fondo);color:var(--texto);border:2px solid var(--texto);font:500 var(--t-s)/1 var(--f-pixel);transform:translateY(-200%)}
+.salto:focus{transform:none}
+
+/* ---------- Encabezado: fijo sobre el lienzo. Arriba de todo es transparente ---------- */
+.portada .cabecera{position:fixed;left:0;right:0;top:0}
+.js .portada .cabecera.arriba{background:none;border-bottom-color:transparent;box-shadow:none}
+.portada .cabecera .etq{margin-left:auto}
+.portada .logo[aria-current]{cursor:default}
+
+/* ---------- Historia: un lienzo fijo y las escenas pasando por encima ---------- */
+.historia{position:relative;overflow-x:clip}
+.lienzo{position:sticky;top:0;z-index:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;overflow:hidden;background:var(--fondo);pointer-events:none;contain:strict}
+.lienzo canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;transition:opacity 200ms linear}
+.lienzo.cambia canvas{opacity:0}
+.medida-svh{position:absolute;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden}
+/* Sin JavaScript: un cuadro fijo armado con las mismas imágenes */
+html:not(.js) .lienzo{background:
+  url("../img/escenario/ciudad-luces.png") repeat-x 0 100%/640px 48px,
+  url("../img/escenario/cordillera-cercana.png") repeat-x 120px calc(100% - 34px)/640px 80px,
+  url("../img/escenario/cordillera-lejana.png") repeat-x 0 calc(100% - 52px)/640px 128px,
+  var(--fondo);image-rendering:pixelated}
+html:not(.js) .lienzo canvas{display:none}
+
+.escena{position:relative;z-index:1;min-height:150vh;display:grid;align-items:center;padding:var(--s-8) 0}
+
+/* ---------- Escena 1: entrada ---------- */
+.entrada{min-height:100vh;min-height:100svh;align-items:start;padding:0}
+.entrada__texto{display:grid;justify-items:center;text-align:center;gap:var(--s-4);padding-top:calc(58px + clamp(20px,7vh,88px))}
+.titulo{font-size:var(--t-3xl);line-height:1;text-shadow:var(--sombra-d) var(--sombra-d) 0 var(--tinta)}
+.lema{max-width:30ch;font-size:var(--t-m);color:var(--texto)}
+.entrada__accion{margin-top:var(--s-2)}
+.entrada__nota{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:center;font-size:var(--t-s);color:var(--texto-2)}
+.baja{position:absolute;left:0;right:0;top:calc(100vh - 44px - var(--s-2));top:calc(100svh - 44px - var(--s-2));display:flex;justify-content:center;margin:0}
+.baja a{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-3);background:var(--fondo);border:2px solid var(--tinta);box-shadow:inset 0 0 0 2px var(--borde);color:var(--texto);font:500 var(--t-s)/1 var(--f-texto);text-decoration:none}
+.baja__flecha{width:10px;height:10px;background:var(--texto);clip-path:polygon(0 0,100% 0,100% 40%,80% 40%,80% 60%,60% 60%,60% 80%,40% 80%,40% 60%,20% 60%,20% 40%,0 40%);animation:baja 900ms steps(2,jump-none) infinite}
+@keyframes baja{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+
+/* Entrada por tiempo (corre sola al cargar). Sin JavaScript o con movimiento reducido
+   todo se ve desde el principio: el estado base es el visible. */
+.js .entrada [style*="--d"]{animation:sube var(--t-entrada) var(--salida) var(--d) both}
+.js .entrada .entrada__accion{animation:salta var(--t-entrada) var(--rebote) var(--d) both}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes salta{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+
+.js .titulo{animation:aparece 1ms linear 440ms both}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+/* Título que se arma bloque a bloque: cada letra son 4 franjas que caen por pasos */
+.titulo .letra{position:relative;display:inline-block}
+.titulo .letra b{visibility:hidden;font-weight:inherit}
+.titulo .letra i{position:absolute;left:0;top:0;font-style:normal;clip-path:inset(calc(var(--b)*25%) -8px calc((3 - var(--b))*25% - 1px) 0);animation:bloque 200ms steps(3,end) both;animation-delay:calc(480ms + var(--l)*60ms + (3 - var(--b))*70ms)}
+@keyframes bloque{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+
+/* ---------- Escenas 2 a 7: carteles legibles sobre la plaza ---------- */
+.cartel{display:grid;gap:var(--s-3);max-width:380px;background:var(--panel);border:2px solid var(--tinta);box-shadow:inset 0 0 0 2px var(--borde),var(--sombra-d) var(--sombra-d) 0 var(--tinta);padding:var(--s-5) var(--s-4);margin:0 var(--sombra-d) 0 0}
+.cartel h2{font-size:var(--t-xl)}
+.cartel p{max-width:34ch}
+.dato{display:flex;align-items:center;gap:var(--s-3);font-size:var(--t-s);color:var(--texto-2)}
+.dato .num{flex:none;font-size:var(--t-l);color:var(--texto);padding:var(--s-1) var(--s-2);background:var(--tinta);border:2px solid var(--borde)}
+.cartel .niveles{margin-top:var(--s-2)}
+.cierre{min-height:100vh}
+.cartel--cierre{justify-items:center;text-align:center;margin-inline:auto;max-width:420px}
+.cartel--cierre h2{font-size:var(--t-2xl)}
+@media (min-width:900px){.cartel{padding:var(--s-6) var(--s-5)}}
+
+/* ---------- Pie ---------- */
+.pie{position:relative;z-index:1;background:var(--fondo);border-top:2px solid var(--tinta);box-shadow:0 -2px 0 var(--borde);padding:var(--s-6) 0;font-size:var(--t-s);color:var(--texto-2)}
+.pie .contenedor{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);justify-content:space-between;align-items:center}
+.pie a{display:inline-flex;align-items:center;min-height:44px;color:var(--texto)}
+
+/* ---------- Movimiento reducido: la misma historia en cuadros quietos ---------- */
+@media (prefers-reduced-motion:reduce){
+  .escena{min-height:100vh}
+}

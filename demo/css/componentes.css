@@ -1,0 +1,132 @@
+/* Componentes con lenguaje pixel: esquinas escalonadas, contorno de tinta de 2 px,
+   sombra dura. Los colores vienen siempre de marca.css. */
+
+/* ---------- Estructura ---------- */
+.contenedor{width:min(100% - 32px,var(--ancho));margin-inline:auto}
+.pila{display:grid;gap:var(--s-4)} .pila--l{gap:var(--s-6)}
+.fila{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+.rejilla{display:grid;gap:var(--s-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min,260px)),1fr))}
+
+/* ---------- Encabezado del sitio ---------- */
+.cabecera{position:sticky;top:0;z-index:20;background:var(--fondo);border-bottom:2px solid var(--tinta);box-shadow:0 2px 0 var(--borde)}
+.cabecera .contenedor{display:flex;align-items:center;gap:var(--s-3);min-height:56px}
+.logo{display:inline-flex;align-items:center;gap:var(--s-2);text-decoration:none;font:700 22px/1 var(--f-pixel);color:var(--texto);min-height:44px}
+.logo img{width:16px;height:16px}
+.cabecera nav{margin-left:auto;display:flex;gap:var(--s-1)}
+.cabecera nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s-2);font:500 var(--t-s)/1 var(--f-pixel);text-decoration:none;color:var(--texto-2)}
+.cabecera nav a[aria-current],.cabecera nav a:hover{color:var(--texto);box-shadow:inset 0 -4px 0 var(--texto)}
+
+/* ---------- Botón ---------- */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:44px;min-width:44px;padding:0 18px;margin:0 var(--sombra-d) var(--sombra-d) 0;border:0;background:none;color:var(--btn-texto,var(--texto));font:500 var(--t-m)/1 var(--f-pixel);letter-spacing:.02em;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;filter:drop-shadow(var(--sombra-d) var(--sombra-d) 0 var(--tinta));transition:transform var(--t-toque) steps(2,end)}
+.btn::before,.btn::after{content:"";position:absolute;z-index:-1;clip-path:var(--esquina)}
+.btn::before{inset:0;background:var(--tinta)}
+.btn::after{inset:var(--px);background:var(--btn-fondo,var(--piedra-2))}
+.btn:hover{--btn-fondo:var(--piedra-3)}
+.btn:active,.btn.hundido{transform:translate(var(--sombra-d),var(--sombra-d));filter:none}
+.btn--principal{--btn-fondo:var(--farol);--btn-texto:var(--tinta);font-weight:700}
+.btn--principal:hover{--btn-fondo:var(--calido-1)}
+.btn--social{--btn-fondo:var(--coral);--btn-texto:var(--tinta);font-weight:700}
+.btn--social:hover{--btn-fondo:var(--coral)}
+.btn--fantasma{--btn-fondo:var(--fondo)}
+.btn--grande{min-height:56px;padding:0 28px;font-size:var(--t-l)}
+.btn[disabled],.btn[aria-disabled="true"]{--btn-fondo:var(--piedra-1);--btn-texto:var(--texto-2);filter:none;cursor:not-allowed;transform:none}
+.btn .puntos{display:inline-flex;gap:3px}
+.btn .puntos i{width:4px;height:4px;background:currentColor;animation:punto 600ms steps(1,end) infinite;animation-delay:calc(var(--n)*200ms)}
+@keyframes punto{0%,100%{opacity:.25}34%{opacity:1}}
+
+/* ---------- Panel y tarjeta ---------- */
+.panel{background:var(--panel);border:2px solid var(--tinta);box-shadow:inset 0 0 0 2px var(--borde),var(--sombra-d) var(--sombra-d) 0 var(--tinta);padding:var(--s-4);margin:0 var(--sombra-d) var(--sombra-d) 0}
+.panel--hundido{background:var(--tinta);box-shadow:inset 0 0 0 2px var(--borde)}
+.panel>h3{margin-bottom:var(--s-2)}
+
+/* ---------- Etiquetas de estado ---------- */
+.etq{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 8px;font:500 var(--t-xs)/1 var(--f-pixel);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--tinta);background:var(--piedra-2);color:var(--texto);white-space:nowrap}
+.etq--demo{background:var(--fondo);border:2px dashed var(--texto-2);color:var(--texto)}
+.etq--vivo{background:var(--vivo);color:var(--tinta)}
+.etq--vivo::before{content:"";width:6px;height:6px;background:var(--tinta);animation:late 1s steps(2,jump-none) infinite}
+.etq--proximo{background:var(--fondo);border-color:var(--texto-2);color:var(--texto)}
+.etq--terminado{background:var(--piedra-1);color:var(--texto-2);text-decoration:line-through}
+.etq--nivel{background:var(--tinta);border-color:var(--borde)}
+@keyframes late{from{opacity:1}to{opacity:.2}}
+
+/* ---------- Chips: busco y ofrezco (social, coral) ---------- */
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;font:500 var(--t-s)/1 var(--f-texto);border:2px solid var(--coral);color:var(--texto);background:var(--fondo)}
+.chip--ofrezco{background:var(--coral);color:var(--tinta);font-weight:600}
+button.chip{min-height:44px;cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--coral);color:var(--tinta);font-weight:600}
+.rotulo{font:500 var(--t-xs)/1 var(--f-pixel);letter-spacing:.1em;text-transform:uppercase;color:var(--texto-2)}
+
+/* ---------- Zonas ---------- */
+.zona{display:inline-flex;align-items:center;gap:8px;font:500 var(--t-s)/1 var(--f-pixel)}
+.zona::before{content:"";width:20px;height:10px;background:var(--z);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.zona[data-zona="taller"]{--z:var(--zona-taller)} .zona[data-zona="hackathon"]{--z:var(--zona-hackathon)} .zona[data-zona="mural"]{--z:var(--zona-mural)} .zona[data-zona="sala"]{--z:var(--zona-sala)} .zona[data-zona="cancha"]{--z:var(--zona-cancha)}
+
+/* ---------- Barra de progreso (por bloques; solo se anima transform) ---------- */
+.barra{position:relative;height:16px;background:var(--tinta);border:2px solid var(--tinta);box-shadow:0 0 0 2px var(--borde);overflow:hidden}
+.barra i{position:absolute;inset:0;background:var(--barra-color,var(--texto));transform-origin:left;transform:scaleX(var(--p,0));transition:transform var(--t-escena) steps(8,end)}
+.barra::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--tinta) 10px 12px)}
+.barra--social{--barra-color:var(--coral)} .barra--vivo{--barra-color:var(--vivo)}
+.medida{display:flex;justify-content:space-between;font-size:var(--t-s)} .medida b{font:700 var(--t-s)/1.4 var(--f-pixel)}
+
+/* ---------- Niveles ---------- */
+.niveles{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s-1);list-style:none;margin:0;padding:0}
+.niveles li{display:grid;gap:6px;justify-items:center;text-align:center;font:500 11px/1.1 var(--f-pixel);color:var(--texto-2)}
+.niveles li::before{content:"";width:100%;height:8px;background:var(--piedra-1);border:2px solid var(--tinta)}
+.niveles li.hecho::before{background:var(--texto)} .niveles li.hecho{color:var(--texto)}
+.niveles li.actual::before{background:var(--farol)} .niveles li.actual{color:var(--texto)}
+
+/* ---------- Formularios ---------- */
+.campo{display:grid;gap:6px;font:500 var(--t-s)/1.3 var(--f-texto)}
+.campo input,.campo select,.campo textarea{min-height:44px;padding:0 12px;background:var(--tinta);color:var(--texto);border:2px solid var(--texto-2);border-radius:0;font:400 var(--t-m)/1.3 var(--f-texto);width:100%}
+.campo input::placeholder{color:var(--texto-2)}
+.campo input:focus-visible{outline:2px solid var(--texto);outline-offset:2px;border-color:var(--texto)}
+.campo .ayuda{font-weight:400;color:var(--texto-2)}
+.campo.error input{border-color:var(--aviso)} .campo.error .ayuda{color:var(--aviso)}
+.interruptor{display:flex;align-items:center;gap:var(--s-3);min-height:44px;cursor:pointer}
+.interruptor input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;background:var(--tinta);border:2px solid var(--texto-2);border-radius:0;cursor:pointer}
+.interruptor input::before{content:"";position:absolute;inset:2px auto 2px 2px;width:20px;background:var(--texto-2);transition:transform var(--t-toque) steps(2,end)}
+.interruptor input:checked{border-color:var(--texto)}
+.interruptor input:checked::before{background:var(--texto);transform:translateX(20px)}
+.pestanas{display:flex;gap:var(--s-1);border-bottom:2px solid var(--borde)}
+.pestanas button{min-height:44px;padding:0 14px;background:none;border:0;border-radius:0;color:var(--texto-2);font:500 var(--t-s)/1 var(--f-pixel);cursor:pointer}
+.pestanas button[aria-selected="true"]{color:var(--texto);background:var(--panel);box-shadow:inset 0 4px 0 var(--texto)}
+
+/* ---------- Avisos ---------- */
+.aviso{display:flex;gap:var(--s-3);align-items:center;background:var(--panel);border:2px solid var(--tinta);box-shadow:inset 6px 0 0 var(--aviso-color,var(--texto)),var(--sombra-d) var(--sombra-d) 0 var(--tinta);padding:var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 6px);margin:0 var(--sombra-d) var(--sombra-d) 0;font-size:var(--t-s)}
+.aviso--social{--aviso-color:var(--coral)} .aviso--vivo{--aviso-color:var(--vivo)} .aviso--error{--aviso-color:var(--aviso)}
+.aviso.rebota{animation:rebota var(--t-entrada) var(--rebote) both}
+@keyframes rebota{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+
+/* ---------- Personajes (hoja de 8 cuadros x 2 vistas; solo se mueve transform) ---------- */
+.sprite{display:inline-block;flex:none;width:64px;aspect-ratio:1/2;overflow:hidden;line-height:0;vertical-align:bottom}
+.sprite img{display:block;width:800%;max-width:none;height:auto;transform:translate(var(--x,0),var(--y,0))}
+.sprite--x2{width:64px} @media (min-width:600px){.sprite--x2{width:128px}}
+.sprite--espalda img{--y:-50%}
+.sprite--sentado img{--x:-87.5%}
+.sprite--camina img{animation:camina calc(var(--paso-sprite)*4) steps(4,end) infinite}
+.sprite--saluda img{animation:saluda calc(var(--paso-sprite)*2.4) steps(2,end) 3}
+@keyframes camina{from{transform:translate(-12.5%,var(--y,0))}to{transform:translate(-62.5%,var(--y,0))}}
+@keyframes saluda{from{transform:translate(-62.5%,var(--y,0))}to{transform:translate(-87.5%,var(--y,0))}}
+button.sprite{padding:0;border:0;background:none;cursor:pointer}
+.senal{image-rendering:pixelated;width:24px}
+
+/* ---------- Tarjeta de persona ---------- */
+.persona{display:grid;grid-template-columns:64px 1fr;gap:var(--s-3);align-items:start}
+.persona h3{font-size:var(--t-l)} .persona .pila{gap:var(--s-2)}
+
+/* ---------- Estados: vacío, carga y error ---------- */
+.estado{display:grid;justify-items:center;text-align:center;gap:var(--s-2);padding:var(--s-5) var(--s-4)}
+.estado p{max-width:34ch;color:var(--texto-2)} .estado h3{font-size:var(--t-l)}
+
+/* ---------- Farol (ícono y luz). La luz son anillos de borde duro ---------- */
+.farol{position:relative;display:inline-block;width:32px;height:96px;--brillo:.55}
+.farol img{position:relative;display:block;width:32px;height:96px;image-rendering:pixelated}
+.farol::before{content:"";position:absolute;left:50%;top:16px;width:112px;height:112px;margin:-56px 0 0 -56px;background:radial-gradient(circle,color-mix(in srgb,var(--farol) 46%,transparent) 0 22%,color-mix(in srgb,var(--farol) 24%,transparent) 22% 42%,color-mix(in srgb,var(--farol) 10%,transparent) 42% 62%,transparent 62%);opacity:var(--brillo);animation:parpadeo 3.2s steps(1,end) infinite;animation-delay:calc(var(--n,0)*-700ms)}
+.farol.apagado::before{opacity:0;animation:none}
+@keyframes parpadeo{0%,100%{opacity:var(--brillo)}46%{opacity:calc(var(--brillo)*.82)}50%{opacity:var(--brillo)}78%{opacity:calc(var(--brillo)*.9)}}
+
+/* ---------- Barrido entre páginas, en bloques de píxeles ---------- */
+.barrido{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:repeat(var(--cols),1fr);pointer-events:none}
+.barrido i{background:var(--tinta);transform:scale(0);transition:transform 140ms steps(3,end);transition-delay:calc(var(--d)*1ms)}
+.barrido.cubre i{transform:scale(1.02)}
+@media (prefers-reduced-motion:reduce){.barrido{display:block;background:var(--tinta);opacity:0;transition:opacity 200ms linear}.barrido.cubre{opacity:1}.barrido i{display:none}}

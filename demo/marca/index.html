@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca · {nombre}</title>
+<meta name="description" content="Sistema de marca de Hallway: paleta, tipografías, componentes, estados y reglas de animación.">
+<meta name="theme-color" content="#141827">
+<link rel="icon" href="../img/marca/favicon.png">
+<link rel="preload" href="../fuentes/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/marca.css">
+<link rel="stylesheet" href="../css/componentes.css">
+<script src="../js/config.js"></script>
+<style>
+  /* Solo disposición propia de esta página; los colores siguen saliendo de marca.css */
+  main section{padding:var(--s-7) 0;border-bottom:2px solid var(--borde)}
+  main section>.contenedor{display:grid;gap:var(--s-5)}
+  .intro{max-width:60ch;color:var(--texto-2)}
+  .portada-marca{padding:var(--s-8) 0 var(--s-7)}
+  .portada-marca h1{font-size:var(--t-3xl)}
+  .faroles{display:flex;gap:clamp(20px,9vw,72px);align-items:flex-end;padding-top:var(--s-6)}
+  .muestra{display:grid;gap:6px;font-size:var(--t-xs)}
+  .muestra i{display:block;height:56px;background:var(--c);border:2px solid var(--tinta);box-shadow:inset 0 0 0 2px var(--borde)}
+  .muestra b{font:500 var(--t-s)/1.2 var(--f-pixel)} .muestra code,.muestra span{color:var(--texto-2)}
+  code{font:500 .9em/1 ui-monospace,Menlo,Consolas,monospace}
+  .grupo{display:grid;gap:var(--s-3)} .grupo>h3{color:var(--texto-2);font-size:var(--t-m);font-weight:500}
+  table{width:100%;border-collapse:collapse;font-size:var(--t-s)} th,td{text-align:left;padding:8px 10px;border-bottom:2px solid var(--borde)} th{font:500 var(--t-xs)/1 var(--f-pixel);letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2)}
+  .tabla{overflow-x:auto}
+  .tipo-pixel{font:700 var(--t-2xl)/1.05 var(--f-pixel)} .tipo-texto{font:400 var(--t-l)/1.5 var(--f-texto);max-width:44ch}
+  .regla{display:grid;grid-template-columns:auto 1fr;gap:var(--s-3);align-items:start} .regla b{font:700 var(--t-l)/1 var(--f-pixel);color:var(--texto-2)}
+  .si-no{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);font-size:var(--t-s)} .si-no>div{padding:var(--s-3);border:2px solid var(--borde)} .si-no .no{color:var(--texto-2);text-decoration:line-through}
+  .escena{display:flex;flex-wrap:wrap;gap:var(--s-4);align-items:flex-end;min-height:150px}
+  .pista{position:relative;height:150px;overflow:hidden;border-bottom:4px solid var(--piedra-2)}
+  .pista .sprite{position:absolute;bottom:0;left:0;animation:cruza 5.6s steps(40,end) infinite}
+  @media (max-width:519px){.cabecera nav{display:none}}
+  @keyframes cruza{from{transform:translateX(-64px)}to{transform:translateX(min(100vw,var(--ancho)))}}
+</style>
+</head>
+<body>
+<a class="oculto-visual" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="contenedor">
+    <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Hallway</span></a>
+    <span class="etq etq--demo">Demo</span>
+    <nav aria-label="Secciones de esta página"><a href="#colores">Color</a><a href="#componentes">Piezas</a><a href="#movimiento">Movimiento</a></nav>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="portada-marca" style="border-bottom:0">
+    <div class="contenedor" data-escalera>
+      <p class="rotulo" data-entra>Sistema de marca</p>
+      <h1 data-entra>Noche de faroles</h1>
+      <p class="intro" data-entra>Una plaza oscura y tranquila, con la cordillera nevada y las constelaciones al fondo. La luz cálida de los faroles marca dónde está pasando algo. Acerca el cursor o el dedo a un farol.</p>
+      <div class="faroles" data-bucle data-entra>
+        <span class="farol" style="--n:0"><img src="../img/marca/farol.png" alt=""></span>
+        <span class="farol" style="--n:1"><img src="../img/marca/farol.png" alt=""></span>
+        <span class="farol apagado"><img src="../img/marca/farol.png" alt="Farol apagado: aquí no pasa nada todavía"></span>
+        <span class="farol" style="--n:3"><img src="../img/marca/farol.png" alt=""></span>
+      </div>
+      <p class="suave" data-entra data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
+    </div>
+  </section>
+
+  <section id="colores">
+    <div class="contenedor">
+      <h2>Color</h2>
+      <p class="intro">Todos los colores están definidos una sola vez en <code>css/marca.css</code>. Cada uno significa una sola cosa en todo el sitio. El amarillo farol es escaso: una acción principal por pantalla.</p>
+      <div id="paleta" class="pila pila--l"></div>
+      <div class="grupo">
+        <h3>Contraste (calculado en vivo con los valores de arriba)</h3>
+        <div class="tabla"><table><thead><tr><th>Pareja</th><th>Relación</th><th>AA texto</th></tr></thead><tbody id="contraste"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tipografia">
+    <div class="contenedor">
+      <h2>Tipografía</h2>
+      <div class="rejilla" style="--min:300px">
+        <div class="panel pila"><span class="rotulo">Pixelify Sans · 500 y 700</span><p class="tipo-pixel">Entra a la plaza 0123</p><p class="suave">Títulos, números y botones. Nunca en textos largos.</p></div>
+        <div class="panel pila"><span class="rotulo">Inter · 400, 500 y 600</span><p class="tipo-texto">Escanea el QR de la puerta y mira quién vino y en qué anda.</p><p class="suave">Todo lo que se lee: párrafos, etiquetas de formulario, ayudas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="componentes">
+    <div class="contenedor">
+      <h2>Componentes</h2>
+      <p class="intro">Esquinas rectas o escalonadas, contorno de tinta de 2 px y sombra dura sin difuminar. Sin degradados suaves ni vidrio esmerilado. Todo lo que se toca mide al menos 44 px.</p>
+
+      <div class="grupo"><h3>Botones: presiónalos, se hunden contra su sombra</h3>
+        <div class="fila">
+          <button class="btn btn--principal" type="button">Entrar a la plaza</button>
+          <button class="btn" type="button">Ver el evento</button>
+          <button class="btn btn--social" type="button">Conectar</button>
+          <button class="btn btn--fantasma" type="button">Cerrar</button>
+          <button class="btn" type="button" disabled>No disponible</button>
+          <button class="btn" type="button" aria-busy="true">Entrando <span class="puntos" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></span></button>
+        </div>
+        <p class="suave">Principal (farol): una por pantalla. Social (coral): conectar y saludar. Normal y fantasma: todo lo demás.</p>
+      </div>
+
+      <div class="grupo"><h3>Estados de un evento y etiquetas</h3>
+        <div class="fila"><span class="etq etq--proximo">Próximo</span><span class="etq etq--vivo" data-bucle>En vivo</span><span class="etq etq--terminado">Terminado</span><span class="etq etq--demo">Demo</span><span class="etq etq--nivel">Vecino</span></div>
+      </div>
+
+      <div class="grupo"><h3>Busco y ofrezco</h3>
+        <div class="fila"><span class="rotulo">Busco</span><span class="chip">Diseño</span><span class="chip">Equipo para hackathon</span><span class="rotulo">Ofrezco</span><span class="chip chip--ofrezco">Frontend</span><span class="chip chip--ofrezco">Mentoría</span></div>
+      </div>
+
+      <div class="grupo"><h3>Zonas (su color aparece solo en el mapa y en esta etiqueta)</h3>
+        <div class="fila" style="gap:var(--s-5)"><span class="zona" data-zona="taller">Taller</span><span class="zona" data-zona="hackathon">Hackathon</span><span class="zona" data-zona="mural">Mural del Chapter</span><span class="zona" data-zona="sala">Sala builders</span><span class="zona" data-zona="cancha">Cancha</span></div>
+      </div>
+
+      <div class="rejilla" style="--min:300px" data-escalera>
+        <article class="panel persona" data-entra="salta">
+          <button class="sprite" data-saluda type="button" aria-label="Camila. Tócala para que salude"><img src="../img/personajes/camila-hoja.png" alt=""></button>
+          <div class="pila">
+            <div class="fila"><h3>Camila</h3><span class="etq etq--nivel">Vecino</span><span class="etq etq--demo">Ejemplo</span></div>
+            <p class="suave">Trabaja en una app de pagos para ferias libres.</p>
+            <div class="fila"><span class="rotulo">Busco</span><span class="chip">Diseño</span></div>
+            <div class="fila"><span class="rotulo">Ofrezco</span><span class="chip chip--ofrezco">Frontend</span></div>
+            <div><button class="btn btn--social" type="button">Conectar</button></div>
+          </div>
+        </article>
+
+        <div class="panel pila" data-entra="salta">
+          <h3>Tu nivel: <span>Visitante</span></h3>
+          <ol class="niveles"><li class="hecho">Recién llegado</li><li class="actual">Visitante</li><li>Vecino</li><li>Constructor</li><li>Referente</li></ol>
+          <div class="pila" style="gap:6px"><div class="medida"><span>Eventos</span><b><span data-cuenta="2">2</span> / 3</b></div><div class="barra" data-barra="0.667"><i></i></div></div>
+          <div class="pila" style="gap:6px"><div class="medida"><span>Conexiones en eventos</span><b><span data-cuenta="3">3</span> / 5</b></div><div class="barra barra--social" data-barra="0.6"><i></i></div></div>
+        </div>
+
+        <div class="panel pila" data-entra="salta">
+          <h3>Formulario</h3>
+          <label class="campo">¿En qué estás trabajando?<input type="text" placeholder="Ej: app de pagos para ferias libres"></label>
+          <label class="campo error">Tu nombre<input type="text" value="" aria-invalid="true" aria-describedby="e1"><span class="ayuda" id="e1">Falta tu nombre. Así te van a ver en la plaza.</span></label>
+          <label class="interruptor"><input type="checkbox" checked><span>Que se vea que estoy en el evento</span></label>
+          <div class="pestanas" role="tablist"><button role="tab" aria-selected="true" type="button">Juntos ahora</button><button role="tab" aria-selected="false" type="button">Mi perfil</button></div>
+        </div>
+      </div>
+
+      <div class="grupo"><h3>Avisos: entran con un rebote corto</h3>
+        <div class="rejilla" style="--min:280px">
+          <div class="aviso aviso--social" id="aviso-demo"><img class="senal" src="../img/senales/conectado.png" alt=""><span><b>Conectaste con Diego.</b> Cuenta para tu nivel porque se conocieron en el evento.</span></div>
+          <div class="aviso aviso--vivo"><span><b>El Taller empezó.</b> Acércate a la puerta y escanea el QR.</span></div>
+          <div class="aviso aviso--error"><span><b>Ese QR ya venció.</b> Cambia cada 30 segundos: escanea el que está ahora en la pantalla.</span></div>
+        </div>
+        <div><button class="btn" type="button" id="repite-aviso">Repetir el rebote</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="personajes">
+    <div class="contenedor">
+      <h2>Personajes y señales</h2>
+      <p class="intro">Toda la ilustración del sitio sale de los personajes y señales del juego, siempre en múltiplos enteros de su tamaño (64 × 128) y sin suavizado. Tócalos: saludan.</p>
+      <div class="escena">
+        <button class="sprite sprite--x2" data-saluda type="button" aria-label="Camila"><img src="../img/personajes/camila-hoja.png" alt=""></button>
+        <button class="sprite sprite--x2" data-saluda type="button" aria-label="Diego"><img src="../img/personajes/diego-hoja.png" alt=""></button>
+        <button class="sprite sprite--x2" data-saluda type="button" aria-label="Valentina"><img src="../img/personajes/valentina-hoja.png" alt=""></button>
+        <button class="sprite sprite--x2" data-saluda type="button" aria-label="Matías"><img src="../img/personajes/matias-hoja.png" alt=""></button>
+      </div>
+      <div class="fila" style="gap:var(--s-5)">
+        <span class="fila"><img class="senal" src="../img/senales/conectado.png" alt=""> Conectado contigo</span>
+        <span class="fila"><img class="senal" src="../img/senales/no-visible.png" alt=""> Eligió no ser visible</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="estados">
+    <div class="contenedor">
+      <h2>Vacío, carga y error</h2>
+      <p class="intro">Misma voz y mismos personajes. Siempre dicen qué pasó y qué puedes hacer.</p>
+      <div class="rejilla" style="--min:260px" data-escalera>
+        <div class="panel estado" data-entra="salta"><span class="sprite sprite--sentado"><img src="../img/personajes/valentina-hoja.png" alt=""></span><h3>Todavía no llega nadie</h3><p>Cuando alguien escanee el QR de la puerta, va a aparecer aquí.</p></div>
+        <div class="panel estado" data-entra="salta" data-bucle><span class="sprite sprite--camina"><img src="../img/personajes/matias-hoja.png" alt=""></span><h3>Prendiendo los faroles…</h3><p>Estamos buscando quién está en la plaza.</p></div>
+        <div class="panel estado" data-entra="salta"><span class="sprite"><img src="../img/senales/anonimo-hoja.png" alt=""></span><h3>Se apagó un farol</h3><p>Algo falló de nuestro lado. Tu avance está guardado.</p><button class="btn" type="button">Probar de nuevo</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="movimiento">
+    <div class="contenedor">
+      <h2>Movimiento</h2>
+      <div class="rejilla" style="--min:300px">
+        <div class="regla"><b>1</b><p><strong>Rápido y con intención.</strong> Entradas de 200 a 500 ms. Nada lento ni flotante.</p></div>
+        <div class="regla"><b>2</b><p><strong>Rebote corto o por pasos.</strong> La interfaz entra con un rebote; el pixel art se mueve por cuadros (<code>steps</code>).</p></div>
+        <div class="regla"><b>3</b><p><strong>Una protagonista por escena.</strong> Lo demás acompaña en bucles suaves.</p></div>
+        <div class="regla"><b>4</b><p><strong>Solo transform y opacity.</strong> La plaza va en canvas.</p></div>
+        <div class="regla"><b>5</b><p><strong>Se pausa sola.</strong> Fuera de pantalla y con la pestaña oculta, nada corre.</p></div>
+        <div class="regla"><b>6</b><p><strong>Se lee sin animación.</strong> Con movimiento reducido quedan fundidos simples y el mismo contenido.</p></div>
+      </div>
+      <div class="tabla"><table><thead><tr><th>Variable</th><th>Valor</th><th>Para qué</th></tr></thead><tbody id="tiempos"></tbody></table></div>
+
+      <div class="grupo"><h3>Los personajes caminan por pasos, no se deslizan</h3>
+        <div class="pista" data-bucle><span class="sprite sprite--camina"><img src="../img/personajes/diego-hoja.png" alt="Diego cruza caminando"></span></div>
+      </div>
+      <div class="grupo"><h3>Textos por líneas, tarjetas escalonadas y números que cuentan</h3>
+        <div class="fila"><button class="btn" type="button" id="repite-entrada">Repetir entradas</button><a class="btn" href="index.html">Probar el barrido entre páginas</a></div>
+        <div class="rejilla" style="--min:160px" data-escalera id="demo-entrada">
+          <div class="panel" data-entra="salta"><p class="num" style="font-size:var(--t-2xl)"><span data-cuenta="30">30</span> s</p><p class="suave">dura cada QR de la puerta</p></div>
+          <div class="panel" data-entra="salta"><p class="num" style="font-size:var(--t-2xl)" data-cuenta="5">5</p><p class="suave">niveles, de Recién llegado a Referente</p></div>
+          <div class="panel" data-entra="salta"><p class="num" style="font-size:var(--t-2xl)" data-cuenta="5">5</p><p class="suave">zonas en la plaza</p></div>
+          <div class="panel" data-entra="salta"><p class="num" style="font-size:var(--t-2xl)" data-cuenta="3">3</p><p class="suave">juegos: pelota, estrellas y rayuela</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="voz" style="border-bottom:0">
+    <div class="contenedor">
+      <h2>Voz y honestidad</h2>
+      <p class="intro">Español de Chile, de tú, frases cortas y sin jerga cripto.</p>
+      <div class="si-no"><div>Entra con tu huella</div><div class="no">Conecta tu wallet</div><div>Escanea el QR de la puerta</div><div class="no">Firma la transacción de check-in</div><div>Se apagó un farol. Prueba de nuevo.</div><div class="no">Error 500: fallo inesperado</div></div>
+      <ul class="pila intro" style="padding-left:1.2em;max-width:70ch">
+        <li>Hoy las acciones en la red están simuladas y las personas de ejemplo son ficticias. Se dice con la etiqueta <span class="etq etq--demo">Demo</span> y con <span class="etq etq--demo">Ejemplo</span> en cada persona.</li>
+        <li><span data-marca="nombre">Hallway</span> es un proyecto independiente de la comunidad. No es un producto oficial de Stellar ni de la Stellar Development Foundation, y no usa ni redibuja logos ajenos.</li>
+        <li>No se muestran cifras de usuarios, eventos ni alianzas que no existan. Los números del sitio son reglas del juego.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script src="../js/movimiento.js"></script>
+<script>
+(function () {
+  var css = getComputedStyle(document.documentElement), v = function (n) { return css.getPropertyValue(n).trim(); };
+  var grupos = [
+    ["Base", [["--fondo", "Fondo"], ["--panel", "Panel"], ["--borde", "Borde"], ["--tinta", "Tinta: contornos y sombras"], ["--texto", "Texto"], ["--texto-2", "Texto secundario"]]],
+    ["Significados", [["--farol", "Farol: la acción principal"], ["--vivo", "En vivo"], ["--coral", "Coral: todo lo social"], ["--aviso", "Aviso y error"]]],
+    ["Escenario", [["--piedra-1", "Piedra 1"], ["--piedra-2", "Piedra 2"], ["--piedra-3", "Piedra 3"], ["--piedra-4", "Piedra 4"], ["--calido-1", "Luz"], ["--calido-2", "Ámbar"], ["--calido-3", "Cobre"], ["--pasto-1", "Pasto 1"], ["--pasto-2", "Pasto 2"], ["--pasto-3", "Pasto 3"]]],
+    ["Zonas", [["--zona-taller", "Taller"], ["--zona-hackathon", "Hackathon"], ["--zona-mural", "Mural"], ["--zona-sala", "Sala builders"], ["--zona-cancha", "Cancha"]]]
+  ];
+  var cont = document.getElementById("paleta");
+  grupos.forEach(function (g) {
+    var d = document.createElement("div"); d.className = "grupo"; d.innerHTML = "<h3>" + g[0] + "</h3>";
+    var r = document.createElement("div"); r.className = "rejilla"; r.style.setProperty("--min", "132px");
+    g[1].forEach(function (c) { var m = document.createElement("div"); m.className = "muestra"; m.style.setProperty("--c", "var(" + c[0] + ")"); m.innerHTML = "<i></i><b>" + c[1] + "</b><code>" + c[0] + "</code><span>" + v(c[0]) + "</span>"; r.appendChild(m); });
+    d.appendChild(r); cont.appendChild(d);
+  });
+  function lum(h) { var c = [1, 3, 5].map(function (i) { var x = parseInt(h.substr(i, 2), 16) / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function rel(a, b) { var x = lum(v(a)), y = lum(v(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  var pares = [["--texto", "--fondo", "Texto sobre fondo"], ["--texto", "--panel", "Texto sobre panel"], ["--texto-2", "--fondo", "Texto secundario sobre fondo"], ["--texto-2", "--panel", "Texto secundario sobre panel"], ["--tinta", "--farol", "Tinta sobre botón farol"], ["--tinta", "--coral", "Tinta sobre botón coral"], ["--tinta", "--vivo", "Tinta sobre etiqueta En vivo"], ["--texto", "--piedra-2", "Texto sobre botón normal"], ["--aviso", "--panel", "Aviso sobre panel"], ["--texto-2", "--tinta", "Borde de campo sobre campo (pide 3:1)"]];
+  document.getElementById("contraste").innerHTML = pares.map(function (p) { var r = rel(p[0], p[1]), min = /3:1/.test(p[2]) ? 3 : 4.5; return "<tr><td>" + p[2] + "</td><td class='num'>" + r.toFixed(1) + " : 1</td><td>" + (r >= min ? "Cumple" : "No cumple") + "</td></tr>"; }).join("");
+  var tiempos = [["--t-toque", "Botones que se hunden"], ["--t-entrada", "Entradas de textos, tarjetas y avisos"], ["--t-escena", "Lo más largo permitido"], ["--escalera", "Separación entre elementos en cadena"], ["--paso-sprite", "Cada cuadro de un personaje"], ["--rebote", "Curva de entrada de la interfaz"], ["--salida", "Curva de los fundidos"]];
+  document.getElementById("tiempos").innerHTML = tiempos.map(function (t) { return "<tr><td><code>" + t[0] + "</code></td><td>" + v(t[0]) + "</td><td>" + t[1] + "</td></tr>"; }).join("");
+  document.getElementById("repite-aviso").onclick = function () { var a = document.getElementById("aviso-demo"); a.classList.remove("rebota"); void a.offsetWidth; a.classList.add("rebota"); };
+  document.getElementById("repite-entrada").onclick = function () {
+    var els = document.querySelectorAll("#demo-entrada [data-entra]"); els.forEach(function (e) { e.classList.remove("ya"); });
+    setTimeout(function () { els.forEach(function (e) { e.classList.add("ya"); }); document.querySelectorAll("#demo-entrada [data-cuenta]").forEach(window.PLAZA_MOV.contar); }, 120);
+  };
+})();
+</script>
+</body>
+</html>

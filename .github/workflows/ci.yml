@@ -17,4 +17,12 @@ jobs:
       - name: Pruebas
         run: cargo test
       - name: Compilar para la red
-        run: stellar contract build
+        # Si falla, las últimas líneas del error quedan como anotaciones públicas del run.
+        run: |
+          set -o pipefail
+          if ! stellar contract build 2>&1 | tee build.log; then
+            grep -E "error|warning: unused|cannot|failed|expected|found" build.log | head -40 | while IFS= read -r l; do echo "::error title=build::$l"; done
+            tail -25 build.log | while IFS= read -r l; do echo "::error title=tail::$l"; done
+            exit 1
+          fi
+          ls -l target/wasm32v1-none/release/*.wasm

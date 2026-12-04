@@ -7,7 +7,7 @@
 La red de contactos que se arma en los eventos reales de la comunidad, verificada en Stellar.
 
 [![CI](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml/badge.svg)](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml)
-[![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-7D00FF)](https://stellar.expert/explorer/testnet/contract/CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7)
+[![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-7D00FF)](https://stellar.expert/explorer/testnet/contract/CB7X6WMMALJA47MX4AXQZ5ND3LWZYY42IZFQJ4I3NRWBTRTAKURQXTAG)
 [![Soroban](https://img.shields.io/badge/Soroban-SDK%2030-black)](https://developers.stellar.org/docs/build/smart-contracts/overview)
 ![Mobile first](https://img.shields.io/badge/dise%C3%B1o-mobile%20first-2ea44f)
 
@@ -141,7 +141,7 @@ Solo cuentan las conexiones hechas en un evento al que ambas personas fueron, pa
 ## El contrato
 
 Contrato Soroban en `contracts/touchgrass`, desplegado en testnet:
-[`CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7`](https://stellar.expert/explorer/testnet/contract/CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7).
+[`CB7X6WMMALJA47MX4AXQZ5ND3LWZYY42IZFQJ4I3NRWBTRTAKURQXTAG`](https://stellar.expert/explorer/testnet/contract/CB7X6WMMALJA47MX4AXQZ5ND3LWZYY42IZFQJ4I3NRWBTRTAKURQXTAG).
 Cada función que escribe tiene una transacción que se puede abrir en el explorador, listada en [`testnet/DESPLIEGUE.md`](testnet/DESPLIEGUE.md).
 
 | Función | Qué hace |

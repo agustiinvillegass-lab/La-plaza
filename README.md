@@ -38,7 +38,7 @@ pública a propósito, solo en testnet, para que cualquiera pruebe el check-in.
 
 ## Jugar la demo
 
-- **En línea:** https://agustiinvillegass-lab.github.io/La-plaza/ (GitHub Pages).
+- **En línea:** publicada en Vercel en cada push a `main`.
 - **En tu computador:** sirve la carpeta `demo/` con cualquier servidor
   estático (la conexión a testnet lee `testnet.json` y no funciona abriendo el
   archivo directo).
@@ -57,9 +57,9 @@ estrellas para juntar y rayuela. Tu personaje se arma en "Mi perfil".
 
 ### Publicar la demo
 
-`.github/workflows/pages.yml` publica la carpeta `demo/` en cada cambio a
-`main`. Hay que activarlo una vez en **Settings → Pages → Source: GitHub
-Actions**.
+Vercel publica la carpeta `demo/` en cada push a `main`, y cada pull request
+recibe su propio link de prueba. La configuración está en `vercel.json`: no
+hay paso de compilación, solo se sirven los archivos de `demo/`.
 
 ### Regenerar los sprites
 
@@ -138,7 +138,7 @@ por evento y por nivel, mural y firmas.
   una llave nueva por evento y que viva solo en el equipo del organizador.
 - **Privacidad.** "No visible" oculta a la persona de las listas de la app,
   pero la transacción de check-in queda en la red como cualquier otra.
-- **Multijugador de la demo.** En GitHub Pages cada persona juega sola con las
+- **Multijugador de la demo.** En Vercel cada persona juega sola con las
   personas de ejemplo, que son simuladas. Ver a otras personas reales en la
   plaza solo funciona cuando la demo corre como artifact de claude.ai; fuera
   de ahí haría falta un servidor de presencia propio.

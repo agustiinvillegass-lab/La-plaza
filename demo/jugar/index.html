@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Jugar · {nombre}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Demo de Hallway: una plaza de noche para la comunidad de Stellar Chile. Camina, saluda y conecta con quien vino al evento. Todo es simulado.">
+<meta name="theme-color">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="../img/marca/favicon.png">
+<link rel="preload" href="../fuentes/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/marca.css">
+<link rel="stylesheet" href="../css/componentes.css">
+<link rel="stylesheet" href="../css/juego.css">
+<script src="../js/config.js"></script>
+</head>
+<body class="juego">
+<div class="app">
+  <header class="cabecera">
+    <div class="contenedor">
+      <h1 class="oculto-visual">Jugar en <span data-marca="nombre">Hallway</span></h1>
+      <div class="marca-bloque">
+        <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Hallway</span><span class="oculto-visual">, volver a la portada</span></a>
+        <span class="etq etq--demo">Demo</span>
+        <p class="origen" data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
+      </div>
+      <p class="promo" id="promo" aria-live="polite">Viendo quién está en la plaza…</p>
+      <nav aria-label="Otras páginas"><a href="../marca/index.html">Marca</a></nav>
+      <button class="btn btn--principal" id="passport" type="button">Entra con tu huella</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="world" role="img" aria-label="Plaza isométrica de noche: toca el suelo para caminar, toca a una persona para conectar"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <p class="note"><span class="short"><b>Demo.</b> Todo es simulado. Muévete con el joystick o tocando el suelo.</span><span class="long"><b>Muévete con W A S D o las flechas,</b> o toca el suelo. <b>Demo.</b> La entrada con huella, el QR de la puerta, el check-in y las conexiones son simulados. Las personas marcadas "ejemplo" no son reales. Los juegos (estrellas, cancha, rayuela) corren solo en tu navegador.</span></p>
+    <div id="toast" class="aviso" role="status" aria-live="polite" style="opacity:0"></div>
+    <div id="joy" aria-hidden="true"><i></i></div>
+    <div class="actions">
+      <button id="zoom" class="btn" type="button">Alejar</button>
+      <button id="wave" class="btn btn--social mob" type="button">Saludar</button>
+      <button id="chatbtn" class="btn mob" type="button" aria-label="Escribir un mensaje">Chat</button>
+    </div>
+    <div class="card panel" id="card" role="region" aria-label="Ficha" hidden></div>
+    <form id="chat" autocomplete="off">
+      <label class="campo"><span class="oculto-visual">Mensaje para la plaza</span><input id="say" maxlength="80" placeholder="Di algo a la plaza…"></label>
+      <button class="btn" type="submit">Decir</button>
+    </form>
+  </main>
+
+  <aside class="panel" id="sheet" aria-label="Paneles de la plaza">
+    <div class="sheet-close"><h2 id="sheet-title">Juntos ahora</h2><button class="btn btn--fantasma" id="sheet-x" type="button">Cerrar</button></div>
+    <div class="pestanas" role="tablist" aria-label="Paneles">
+      <button class="tab" role="tab" id="t-juntos" aria-controls="p-juntos" aria-selected="true" type="button">Juntos ahora</button>
+      <button class="tab" role="tab" id="t-perfil" aria-controls="p-perfil" aria-selected="false" type="button">Mi perfil</button>
+      <button class="tab" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" type="button">En la red</button>
+    </div>
+    <div class="pane" id="p-juntos" role="tabpanel" aria-labelledby="t-juntos">
+      <label class="campo">Mostrar quién ofrece…<select id="filtro"></select></label>
+      <div id="j-list"></div>
+    </div>
+    <div class="pane" id="p-perfil" role="tabpanel" aria-labelledby="t-perfil" hidden></div>
+    <div class="pane" id="p-log" role="tabpanel" aria-labelledby="t-log" hidden>
+      <p class="muted">Lo que haces en el evento demo va a Stellar testnet de verdad: check-in con el QR de la puerta, conexiones, cambiar tu visibilidad y pintar el mural. Cada acción es una transacción que puedes abrir en el explorador. Tu cuenta de prueba vive en este navegador; la entrada con huella (passkey) llega en la próxima etapa.</p>
+      <div class="red-estado" id="red-estado" aria-live="polite">Conectando con testnet…</div>
+      <div class="log" id="log"></div>
+    </div>
+    <label class="interruptor"><input type="checkbox" id="visible" checked>
+      <span>Mostrar públicamente que estoy en un evento. Si lo apagas, cuentas como "en privado" y nadie ve tu nombre.</span></label>
+    <p class="pie"><span data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</span> · <a href="../marca/index.html">Sistema de marca</a></p>
+  </aside>
+  <nav class="mnav" aria-label="Secciones">
+    <button type="button" data-pane="juntos" aria-pressed="false">Juntos</button>
+    <button type="button" data-pane="perfil" aria-pressed="false">Mi perfil</button>
+    <button type="button" data-pane="log" aria-pressed="false">En la red</button>
+  </nav>
+</div>
+
+<script src="../js/movimiento.js"></script>
+<script src="sprites.js"></script>
+<script src="../js/stellar-sdk-17.5.0.min.js"></script>
+<script src="../js/red.js"></script>
+<script>
+(() => {
+  // ---------- marca: colores y tipografías leídos UNA vez de css/marca.css ----------
+  // Ningún color se escribe en este archivo: todo sale de las variables de marca.css.
+  const CSSV = getComputedStyle(document.documentElement);
+  const tono = document.createElement("canvas").getContext("2d");
+  const cssVar = n => CSSV.getPropertyValue("--" + n).trim();
+  const color = n => { tono.fillStyle = cssVar(n); return tono.fillStyle; }; // normaliza a 6 dígitos
+  const alfa = (c, a) => c + Math.round(a * 255).toString(16).padStart(2, "0"); // el mismo color de la paleta, con transparencia
+  const K = {
+    fondo: color("fondo"), panel: color("panel"), borde: color("borde"), tinta: color("tinta"), texto: color("texto"), texto2: color("texto-2"),
+    farol: color("farol"), vivo: color("vivo"), coral: color("coral"), aviso: color("aviso"),
+    piedra1: color("piedra-1"), piedra2: color("piedra-2"), piedra3: color("piedra-3"), piedra4: color("piedra-4"),
+    calido1: color("calido-1"), calido2: color("calido-2"), calido3: color("calido-3"),
+    pasto1: color("pasto-1"), pasto2: color("pasto-2"), pasto3: color("pasto-3"),
+    zTaller: color("zona-taller"), zHack: color("zona-hackathon"), zMural: color("zona-mural"), zSala: color("zona-sala"), zCancha: color("zona-cancha"),
+  };
+  K.sombra = alfa(K.tinta, .4); K.linea = alfa(K.tinta, .3); K.tiza = alfa(K.texto, .6); K.tizaSuave = alfa(K.texto, .35); K.luzHoja = alfa(K.calido1, .25); K.luzPiso = alfa(K.farol, .28); K.cerrada = alfa(K.zSala, .45);
+  K.fEtq = "600 11px " + cssVar("f-texto"); K.fGlobo = "500 12px " + cssVar("f-texto");
+  K.fRotulo = "700 11px " + cssVar("f-pixel"); K.fZona = "700 12px " + cssVar("f-pixel"); K.fNum = "700 10px " + cssVar("f-pixel");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", K.fondo);
+
+  // ---------- world ----------
+  // Plaza de 32x32: dos avenidas en cruz, plaza central adoquinada con la pileta, pasto en los cuatro cuadrantes
+  // y las mismas cuatro zonas en las esquinas. Además: cancha con pelota, rayuela, quiosco, carrito, faroles y estrellas para juntar.
+  const N = 32, TW = 64, TH = 32, C = 16;
+  const ZONES = [
+    { id: "taller", name: "Taller IA + Raven", where: "Tellus Hub, Santiago", status: "En vivo", kind: "evento", x0: 3, y0: 3, x1: 7, y1: 7, color: K.zTaller },
+    { id: "hack", name: "Hackathon Stellar Chile", where: "Próximamente", status: "Próximo", kind: "evento", x0: 24, y0: 3, x1: 28, y1: 7, color: K.zHack },
+    { id: "mural", name: "Mural del Chapter", where: "Pinta una baldosa", status: "Crear juntos", kind: "mural", x0: 3, y0: 24, x1: 7, y1: 28, color: K.zMural },
+    { id: "sala", name: "Sala builders", where: "Reuniones del Chapter", status: "Desde Vecino", kind: "sala", need: 2, x0: 24, y0: 24, x1: 28, y1: 28, color: K.zSala },
+    { id: "cancha", name: "Cancha", where: "Pichanga abierta", status: "Juego", kind: "juego", x0: 19, y0: 9, x1: 27, y1: 13, color: K.zCancha },
+  ];
+  const PAINT = [K.calido1, K.pasto3, K.coral, K.piedra4, K.calido2, K.texto]; // pinturas del mural: materiales de la paleta
+  const zoneAt = (x, y) => ZONES.find(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) || null;
+  const hash = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const isPath = (x, y) => x === C - 1 || x === C || y === C - 1 || y === C || (Math.abs(x - C + 0.5) <= 4.5 && Math.abs(y - C + 0.5) <= 4.5);
+  const CANCHA = ZONES[4], MX = (CANCHA.x0 + CANCHA.x1) / 2, MY = (CANCHA.y0 + CANCHA.y1) / 2;
+  const RAYUELA = [10, 9, 8, 7, 6, 5, 4, 3].map(x => [x, C]); // casillas 1 a 8 sobre la avenida oeste
+  const QUIOSCO = { x0: 7, y0: 19 }; // ocupa 2x2
+  const CART = [21, 18];
+  const LAMPS = [], BENCHES = ["13,13", "18,13", "13,18", "18,18"], TREES = [];
+  [2, 6, 23, 27].forEach(t => LAMPS.push(`14,${t}`, `17,${t}`, `${t},14`, `${t},17`));
+  LAMPS.push("11,11", "20,11", "11,20", "20,20");
+  [4, 9, 21, 25].forEach(t => BENCHES.push(`14,${t}`, `17,${t}`, `${t},14`, `${t},17`));
+  const BLOCK = new Set([`${C - 1},${C - 1}`, `${C},${C - 1}`, `${C - 1},${C}`, `${C},${C}`, ...LAMPS, CART.join(",")]);
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) BLOCK.add(`${QUIOSCO.x0 + dx},${QUIOSCO.y0 + dy}`);
+  const BENCH_SET = new Set(BENCHES);
+  const nearZone = (x, y) => ZONES.some(z => x >= z.x0 - 1 && x <= z.x1 + 1 && y >= z.y0 - 1 && y <= z.y1 + 1);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { // árboles en el pasto, más tupidos en el borde
+    const k = x + "," + y, edge = x === 0 || y === 0 || x === N - 1 || y === N - 1;
+    if (isPath(x, y) || nearZone(x, y) || BLOCK.has(k) || BENCH_SET.has(k) || [14, 17].includes(x) || [14, 17].includes(y)) continue;
+    if (Math.abs(x - QUIOSCO.x0 - 0.5) < 2.6 && Math.abs(y - QUIOSCO.y0 - 0.5) < 2.6) continue;
+    if (Math.abs(x - CART[0]) < 2 && Math.abs(y - CART[1]) < 2) continue;
+    if (hash(x, y, 1) < (edge ? 0.45 : 0.06)) { TREES.push(k); BLOCK.add(k); }
+  }
+
+  // ---------- personajes (piezas de assets/personajes, ver LEEME.md) ----------
+  // Cada pieza es una hoja de 512x256: 8 cuadros de 64x128 (quieto, camina 1-4, saluda 1-2, sentado) x 2 filas (frente, espalda).
+  // Se dibuja a la mitad (32x64): un pixel del dibujo original = un pixel de pantalla antes del zoom. Los pies van en la fila 122.
+  const SPR = window.PLAZA_SPRITES || {};
+  const OPC = {
+    cuerpo: ["delgado", "medio", "ancho"], piel: [1, 2, 3, 4],
+    pelo: ["corto", "melena", "largo", "afro", "tomate", "rapado"], color: ["negro", "castano", "cobrizo", "rubio", "gris", "rosado"],
+    superior: ["polera-btc", "polera-xlm", "poleron", "chaqueta", "camisa", "chaleco"], inferior: ["jeans", "negro", "short", "falda"],
+    accesorios: ["gorro", "lentes", "mochila", "audifonos"],
+  };
+  const NOMBRES = {
+    cuerpo: { delgado: "Delgado", medio: "Medio", ancho: "Ancho" }, piel: { 1: "Tono 1", 2: "Tono 2", 3: "Tono 3", 4: "Tono 4" },
+    pelo: { corto: "Corto", melena: "Melena", largo: "Largo", afro: "Afro", tomate: "Tomate", rapado: "Rapado" },
+    color: { negro: "Negro", castano: "Castaño", cobrizo: "Cobrizo", rubio: "Rubio", gris: "Gris", rosado: "Rosado" },
+    superior: { "polera-btc": "Polera BTC", "polera-xlm": "Polera XLM", poleron: "Polerón", chaqueta: "Chaqueta", camisa: "Camisa", chaleco: "Chaleco" },
+    inferior: { jeans: "Jeans", negro: "Pantalón negro", short: "Short", falda: "Falda" },
+    accesorios: { gorro: "Gorro", lentes: "Lentes", mochila: "Mochila", audifonos: "Audífonos" },
+  };
+  const DEFAULT_LOOK = { cuerpo: "medio", piel: 2, pelo: "corto", color: "negro", superior: "poleron", inferior: "jeans", accesorios: [] };
+  function cleanLook(l) {
+    if (!l || typeof l !== "object") l = {};
+    const pick = k => OPC[k].includes(l[k]) ? l[k] : DEFAULT_LOOK[k];
+    return { cuerpo: pick("cuerpo"), piel: pick("piel"), pelo: pick("pelo"), color: pick("color"), superior: pick("superior"), inferior: pick("inferior"),
+      accesorios: Array.isArray(l.accesorios) ? OPC.accesorios.filter(a => l.accesorios.includes(a)) : [] };
+  }
+  // Los cuatro primeros son los EJEMPLOS de generar-personajes.py; los otros cuatro son combinaciones nuevas de las mismas piezas.
+  const LOOKS = {
+    "Camila": { cuerpo: "medio", piel: 2, pelo: "melena", color: "castano", superior: "polera-xlm", inferior: "jeans", accesorios: ["lentes"] },
+    "Diego": { cuerpo: "ancho", piel: 3, pelo: "corto", color: "negro", superior: "poleron", inferior: "negro", accesorios: ["audifonos"] },
+    "Valentina": { cuerpo: "delgado", piel: 4, pelo: "afro", color: "negro", superior: "chaqueta", inferior: "falda", accesorios: ["mochila"] },
+    "Matías": { cuerpo: "medio", piel: 1, pelo: "corto", color: "cobrizo", superior: "polera-btc", inferior: "short", accesorios: ["gorro"] },
+    "Fernanda": { cuerpo: "delgado", piel: 2, pelo: "largo", color: "cobrizo", superior: "camisa", inferior: "jeans", accesorios: ["lentes"] },
+    "Joaquín": { cuerpo: "ancho", piel: 1, pelo: "rapado", color: "castano", superior: "chaleco", inferior: "negro", accesorios: ["mochila"] },
+    "Antonia": { cuerpo: "medio", piel: 3, pelo: "tomate", color: "rubio", superior: "polera-xlm", inferior: "falda", accesorios: ["audifonos"] },
+    "Tomás": { cuerpo: "delgado", piel: 4, pelo: "rapado", color: "rosado", superior: "polera-btc", inferior: "short", accesorios: ["gorro"] },
+    "Ignacio": { cuerpo: "medio", piel: 3, pelo: "corto", color: "negro", superior: "camisa", inferior: "jeans", accesorios: ["mochila", "lentes"] },
+    "Sofía": { cuerpo: "medio", piel: 1, pelo: "largo", color: "rubio", superior: "chaleco", inferior: "falda", accesorios: [] },
+    "Benjamín": { cuerpo: "ancho", piel: 2, pelo: "afro", color: "castano", superior: "polera-xlm", inferior: "short", accesorios: ["audifonos"] },
+    "Catalina": { cuerpo: "delgado", piel: 3, pelo: "melena", color: "gris", superior: "chaqueta", inferior: "negro", accesorios: ["gorro"] },
+  };
+  function lookFromSeed(seed) { // aspecto estable para personas reales que no eligieron uno
+    let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const at = (arr, n) => arr[Math.floor(h / n) % arr.length];
+    return cleanLook({ cuerpo: at(OPC.cuerpo, 1), piel: at(OPC.piel, 3), pelo: at(OPC.pelo, 7), color: at(OPC.color, 11), superior: at(OPC.superior, 13), inferior: at(OPC.inferior, 17), accesorios: [at(["", ...OPC.accesorios], 19)] });
+  }
+  const loaded = new Map();
+  let spritesOn = false;
+  Promise.all(Object.entries(SPR).map(([k, src]) => new Promise(res => { const i = new Image(); i.onload = () => { loaded.set(k, i); res(); }; i.onerror = res; i.src = src; })))
+    .then(() => { spritesOn = loaded.has("sombra") && loaded.has("cuerpo-medio-piel2"); renderPanels.sig = null; renderPanels(); });
+  function mirrorInto(g, im) { // refleja cada cuadro dentro de su celda de 64 px
+    for (let c = 0; c < 8; c++) { g.save(); g.translate(c * 64 + 64, 0); g.scale(-1, 1); g.drawImage(im, c * 64, 0, 64, 256, 0, 0, 64, 256); g.restore(); }
+  }
+  const sheets = new Map();
+  function sheetFor(l) {
+    const key = JSON.stringify(l); if (sheets.has(key)) return sheets.get(key);
+    // Orden de capas (LEEME): sombra aparte, cuerpo, inferior, superior, estampado, mochila, pelo, gorro / lentes / audífonos.
+    const print = l.superior.startsWith("polera-") ? l.superior.slice(7) : null;
+    const names = ["cuerpo-" + l.cuerpo + "-piel" + l.piel, "inferior-" + l.inferior + "-" + l.cuerpo, "superior-" + l.superior + "-" + l.cuerpo];
+    if (print) names.push("estampado-" + print + "-der");
+    if (l.accesorios.includes("mochila")) names.push("accesorio-mochila");
+    names.push("pelo-" + l.pelo + "-" + l.color);
+    l.accesorios.forEach(a => { if (a !== "mochila") names.push("accesorio-" + a); });
+    const der = document.createElement("canvas"), izq = document.createElement("canvas");
+    der.width = izq.width = 512; der.height = izq.height = 256;
+    const a = der.getContext("2d"), b = izq.getContext("2d");
+    names.forEach(n => { const im = loaded.get(n); if (!im) return; a.drawImage(im, 0, 0); if (!n.startsWith("estampado-")) mirrorInto(b, im); });
+    // Reflejo: todo se refleja menos el estampado, que se dibuja encima con su versión -izq para que el ticker no quede al revés.
+    if (print && loaded.get("estampado-" + print + "-izq")) b.drawImage(loaded.get("estampado-" + print + "-izq"), 0, 0);
+    const s = { der, izq }; sheets.set(key, s); return s;
+  }
+  let anonSheet = null;
+  function anon() {
+    if (!anonSheet && loaded.get("anonimo-hoja")) {
+      const izq = document.createElement("canvas"); izq.width = 512; izq.height = 256; mirrorInto(izq.getContext("2d"), loaded.get("anonimo-hoja"));
+      anonSheet = { der: loaded.get("anonimo-hoja"), izq };
+    }
+    return anonSheet;
+  }
+  // Vista según hacia dónde camina en pantalla: frente = abajo-derecha, espalda = arriba-izquierda; las otras dos se reflejan.
+  function face(a, dx, dy) {
+    const sx = dx - dy, sy = dx + dy;
+    if (Math.abs(sx) < 1e-6 && Math.abs(sy) < 1e-6) return;
+    const len = Math.hypot(dx, dy); a.ux = dx / len; a.uy = dy / len; // dirección de marcha, para patear la pelota
+    if (sy > 1e-6) a.back = false; else if (sy < -1e-6) a.back = true;
+    a.flip = a.back ? sx > 1e-6 : sx < -1e-6;
+  }
+  function frameOf(a) {
+    if (a.moving) return 1 + Math.floor((a.walk || 0) / 0.4) % 4;
+    if (a.say && now() - a.sayAt < 1600) return 5 + Math.floor((now() - a.sayAt) / 260) % 2;
+    if (zoneAt(Math.round(a.x), Math.round(a.y))?.kind === "sala" && now() - (a.idleAt || 0) > 2500) return 7;
+    if (BENCH_SET.has(Math.round(a.x) + "," + Math.round(a.y)) && now() - (a.idleAt || 0) > 500) return 7; // sentado en la banca
+    return 0;
+  }
+
+  // ---------- state ----------
+  // Progreso de ejemplo: ya fue a 2 eventos y conoció a 3 personas en ellos.
+  const me = {
+    key: "me", name: "Tú", color: K.farol, x: 17, y: 19, path: [], say: "", sayAt: 0, real: true, isMe: true,
+    events: ["Stellar Barrio", "Coffee Break #6"], eventConns: 3, aportes: 0, zone: null,
+    profile: { trabajo: "", busco: [], ofrezco: [] }, look: cleanLook(DEFAULT_LOOK),
+  };
+  try { const l = JSON.parse(localStorage.getItem("la-plaza-look") || "null"); if (l) me.look = cleanLook(l); } catch (e) {}
+  function saveLook() { try { localStorage.setItem("la-plaza-look", JSON.stringify(me.look)); } catch (e) {} }
+  let signedIn = false, checkedIn = false;
+  const LEVELS = ["Recién llegado", "Visitante", "Vecino", "Constructor", "Referente"];
+  function levelOf(p) {
+    if (p.events.length >= 8 && p.eventConns >= 15 && p.aportes >= 3) return 4;
+    if (p.events.length >= 3 && p.eventConns >= 5) return p.aportes >= 1 ? 3 : 2;
+    return p.events.length >= 1 ? 1 : 0;
+  }
+  const NEXT = [ // metas para el siguiente nivel: [eventos, conexiones en eventos, aportes]
+    [1, 0, 0], [3, 5, 0], [3, 5, 1], [8, 15, 3], null,
+  ];
+  const TAGS = ["Soroban", "Frontend", "Diseño", "Producto", "Legal", "Inversión", "Equipo para hackathon", "Mentoría", "Pagos", "Comunidad"];
+  try { const s = JSON.parse(localStorage.getItem("la-plaza-perfil") || "null"); if (s && typeof s.trabajo === "string") { me.profile = { trabajo: s.trabajo.slice(0, 80), busco: (s.busco || []).filter(t => TAGS.includes(t)), ofrezco: (s.ofrezco || []).filter(t => TAGS.includes(t)) }; signedIn = !!s.signedIn; } } catch (e) {}
+  function saveProfile() { try { localStorage.setItem("la-plaza-perfil", JSON.stringify({ ...me.profile, signedIn })); } catch (e) {} }
+  let filterTag = "";
+  let visible = true;
+  const connections = [];   // {name, where, at, counts}
+  const wants = new Set();  // peer labels I asked to connect with
+  const mural = new Map();  // "x,y" -> color
+  const myPaints = [];      // [[x,y,colorIdx]] last 30, shared via presence
+  let paintIdx = 0;
+
+  const BOT_NAMES = ["Camila", "Diego", "Valentina", "Matías", "Fernanda", "Joaquín", "Antonia", "Tomás", "Ignacio", "Sofía", "Benjamín", "Catalina"];
+  const BOT_COLORS = [K.piedra4, K.calido2, K.pasto3, K.calido3, K.piedra3, K.pasto2, K.calido1, K.piedra4, K.pasto3, K.calido2, K.pasto2, K.calido3]; // solo se ven si no cargan los personajes
+  const LINES = ["¿Alguien probó Raven?", "Busco equipo para la hackathon", "¡Hola Chapter!", "¿Qué estás construyendo?", "El taller está buenísimo", "Pinté el mural", "Nos vemos en la sala", "Soroban o SDK de JS?",
+    "¿Una pichanga?", "Voy por estrellas", "¿Quién quiere sopaipillas?", "Me la juego en la rayuela", "Qué linda la plaza de noche"];
+  const BOT_PROFILES = [
+    { trabajo: "Wallet para remesas Chile–Perú", busco: ["Diseño", "Inversión"], ofrezco: ["Soroban"], lvl: 3 },
+    { trabajo: "Estudio Ingeniería, aprendiendo Soroban", busco: ["Mentoría", "Equipo para hackathon"], ofrezco: ["Frontend"], lvl: 1 },
+    { trabajo: "Diseño UX para apps de pagos", busco: ["Equipo para hackathon"], ofrezco: ["Diseño", "Producto"], lvl: 2 },
+    { trabajo: "Abogado fintech", busco: ["Comunidad"], ofrezco: ["Legal"], lvl: 2 },
+    { trabajo: "Marketplace de arte con NFT", busco: ["Soroban", "Pagos"], ofrezco: ["Comunidad"], lvl: 1 },
+    { trabajo: "Oráculo de la UF en Soroban", busco: ["Frontend"], ofrezco: ["Soroban", "Mentoría"], lvl: 4 },
+    { trabajo: "Organiza meetups en Valparaíso", busco: ["Mentoría"], ofrezco: ["Comunidad"], lvl: 3 },
+    { trabajo: "Recién llegado al ecosistema", busco: ["Equipo para hackathon", "Mentoría"], ofrezco: ["Producto"], lvl: 0 },
+    { trabajo: "Pagos con QR para ferias libres", busco: ["Pagos", "Inversión"], ofrezco: ["Frontend"], lvl: 2 },
+    { trabajo: "Comunidad de devs en Concepción", busco: ["Soroban"], ofrezco: ["Comunidad", "Mentoría"], lvl: 3 },
+    { trabajo: "Tokenización de facturas", busco: ["Legal", "Soroban"], ofrezco: ["Producto"], lvl: 1 },
+    { trabajo: "Ilustración y diseño de juegos", busco: ["Equipo para hackathon"], ofrezco: ["Diseño"], lvl: 1 },
+  ];
+  const bots = BOT_NAMES.map((n, i) => ({
+    key: "bot" + i, name: n, color: BOT_COLORS[i], x: 12 + (i * 5) % 9, y: 11 + (i * 3) % 9, path: [], say: "", sayAt: 0,
+    bot: true, visible: i !== 5 && i !== 7, next: performance.now() + 800 + i * 700, accepts: true, profile: BOT_PROFILES[i], look: cleanLook(LOOKS[n]),
+  }));
+  let peers = []; // real people from the room
+  const names = new Map(); // by -> name
+  let myPeer = null, room = null, user = null;
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const now = () => performance.now();
+  const hhmm = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+  const walkable = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !BLOCK.has(x + "," + y) && !(zoneAt(x, y)?.kind === "sala" && levelOf(me) < ZONES[3].need);
+  function bfs(sx, sy, tx, ty, ok) {
+    if (!ok(tx, ty)) return null;
+    const key = (x, y) => y * N + x, prev = new Map([[key(sx, sy), -1]]), q = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.shift();
+      if (x === tx && y === ty) {
+        const out = []; let k = key(x, y);
+        while (k !== -1 && k !== key(sx, sy)) { out.unshift([k % N, Math.floor(k / N)]); k = prev.get(k); }
+        return out;
+      }
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (!ok(nx, ny) || prev.has(key(nx, ny))) continue;
+        if (dx && dy && (!ok(x + dx, y) || !ok(x, y + dy))) continue;
+        prev.set(key(nx, ny), key(x, y)); q.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+  const botOk = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !BLOCK.has(x + "," + y) && zoneAt(x, y)?.kind !== "sala";
+  function buzz(p) { try { navigator.vibrate?.(p); } catch (e) {} } // vibración corta en celulares que la permiten
+  function toast(msg, tipo) { const t = $("toast"); t.textContent = msg; t.className = "aviso" + (tipo ? " aviso--" + tipo : ""); FX.aviso(t); t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2600); }
+  function log(call) { const d = document.createElement("div"); const t = document.createElement("time"); t.textContent = hhmm(); d.append(t, document.createTextNode(call)); $("log").prepend(d); return d; }
+
+  // ---------- Stellar testnet: cada acción del evento demo es una transacción real (js/red.js) ----------
+  const RED = window.HALLWAY_RED;
+  function enRed(texto, hacer) {
+    if (!RED) return;
+    const d = log(texto + ": enviando a testnet…");
+    RED.listo.then(hacer).then(h => {
+      d.lastChild.textContent = texto + " en testnet · ";
+      const a = el("a", "ver transacción"); a.href = RED.enlaceTx(h); a.target = "_blank"; a.rel = "noopener"; d.append(a);
+      estadoRed();
+    }).catch(e => { d.lastChild.textContent = texto + ": testnet no respondió (" + (e?.message || e) + ")"; });
+  }
+  async function estadoRed() {
+    const box = $("red-estado"); if (!RED || !box) return;
+    try {
+      const cfg = await RED.listo, [vis, priv] = await RED.contar();
+      box.replaceChildren();
+      const c = el("a", "Contrato " + cfg.contrato.slice(0, 6) + "…" + cfg.contrato.slice(-4)); c.href = RED.enlaceContrato(); c.target = "_blank"; c.rel = "noopener";
+      box.append(c, el("p", `${cfg.nombre_evento}: ${vis} visibles y ${priv} en privado ahora, leído del contrato.`));
+      if (RED.direccion) {
+        const nv = await RED.nivel().catch(() => null);
+        const a = el("a", "Tu cuenta de prueba " + RED.direccion.slice(0, 6) + "…"); a.href = RED.enlaceCuenta(); a.target = "_blank"; a.rel = "noopener";
+        box.append(a, document.createTextNode(nv == null ? "" : " · tu nivel en el contrato: " + LEVELS[nv]));
+      }
+    } catch (e) { box.textContent = "Testnet: " + (e?.message || e); }
+  }
+
+  // ---------- efectos: SOLO visuales. No cambian nada del juego; se enganchan donde ya se muestra un aviso ----------
+  // Respetan "reducir movimiento" (no se dibujan) y se detienen con la pestaña oculta. Duraciones: las de marca.css.
+  const FX = (() => {
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ms = n => parseFloat(cssVar(n)) || 0;
+    const T = { entrada: ms("t-entrada"), escena: ms("t-escena"), escalera: ms("escalera") };
+    const lienzo = $("fx"), g = lienzo.getContext("2d");
+    let piezas = [], raf = 0, antes = 0;
+    function cuadro(t) {
+      raf = 0; const dt = Math.min(50, t - antes); antes = t;
+      g.clearRect(0, 0, lienzo.width, lienzo.height);
+      piezas = piezas.filter(p => (p.t += dt) < p.vida);
+      for (const p of piezas) {
+        if (p.t < 0) continue; // todavía espera su turno en la escalera
+        p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+      }
+      if (piezas.length) raf = requestAnimationFrame(cuadro);
+    }
+    function lanzar(crear) {
+      if (quieto || document.hidden) return;
+      const r = lienzo.getBoundingClientRect(), w = Math.round(r.width / 2), h = Math.round(r.height / 2); // un pixel del efecto = 2 de pantalla
+      if (!w || !h) return;
+      if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+      piezas.push(...crear(w, h));
+      if (!raf) { antes = performance.now(); raf = requestAnimationFrame(cuadro); }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (piezas.length && !raf) { antes = performance.now(); raf = requestAnimationFrame(cuadro); }
+    });
+    // Confeti en pixel al subir de nivel: tres tandas en escalera desde el centro (donde está tu personaje).
+    function confeti() {
+      lanzar((w, h) => {
+        const tonos = [K.farol, K.calido1, K.coral, K.texto], out = [];
+        for (let i = 0; i < 60; i++) {
+          const ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, vel = .1 + Math.random() * .22;
+          out.push({ x: w / 2, y: h / 2 - 12, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, g: .0011, s: 2 + i % 2, c: tonos[i % tonos.length], t: -(i % 3) * T.escalera, vida: T.escena });
+        }
+        return out;
+      });
+    }
+    // Destello coral al conectar: ocho rayos de cuadraditos sobre la persona (o al centro si no está en pantalla).
+    function destello(a) {
+      lanzar((w, h) => {
+        const hay = a && a._sx !== undefined, x = hay ? a._sx * Z / 2 : w / 2, y = hay ? (a._sy - 34) * Z / 2 : h / 2 - 20, out = [];
+        for (let i = 0; i < 8; i++) for (let j = 1; j <= 2; j++) {
+          const ang = i * Math.PI / 4;
+          out.push({ x, y, vx: Math.cos(ang) * .07 * j, vy: Math.sin(ang) * .07 * j, g: 0, s: j === 1 ? 3 : 2, c: j === 1 ? K.coral : K.texto, t: 0, vida: T.entrada });
+        }
+        return out;
+      });
+    }
+    // Rebote corto del aviso y de los botones (las animaciones están en css/juego.css).
+    function salta(el) { if (quieto) return; el.classList.remove("salta"); void el.offsetWidth; el.classList.add("salta"); }
+    document.addEventListener("click", e => {
+      const b = e.target.closest?.(".btn, .mnav button, button.chip"); if (!b || b.disabled) return;
+      salta(b); b.addEventListener("animationend", () => b.classList.remove("salta"), { once: true });
+    });
+    return { confeti, destello, aviso: salta };
+  })();
+
+  // ---------- canvas ----------
+  const cv = $("world"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1, camX = 0, camY = 0, Z = 0; // Z: zoom entero (1 o 2) para que el pixel art no se deforme
+  function resize() {
+    const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR;
+    if (!Z && W) { Z = W < 600 || H < 500 ? 1 : 2; $("zoom").textContent = Z === 2 ? "Alejar" : "Acercar"; }
+  }
+  function setZoom(z) { if (z === Z) return; Z = z; $("zoom").textContent = Z === 2 ? "Alejar" : "Acercar"; camReady = false; }
+  $("zoom").addEventListener("click", () => setZoom(Z === 2 ? 1 : 2));
+  new ResizeObserver(resize).observe(cv);
+  const iso = (x, y) => [(x - y) * TW / 2 + camX, (x + y) * TH / 2 + camY];
+  function diamond(x, y, fill, stroke) {
+    const [cx, cy] = iso(x, y);
+    ctx.beginPath(); ctx.moveTo(cx, cy - TH / 2); ctx.lineTo(cx + TW / 2, cy); ctx.lineTo(cx, cy + TH / 2); ctx.lineTo(cx - TW / 2, cy); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  // Textos a tamaño fijo de pantalla: no crecen con el zoom. Devuelve el ancho en unidades del mundo.
+  function pill(text, cx, cy, bg, fg, font) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1 / Z, 1 / Z);
+    ctx.font = font || K.fEtq;
+    const w = ctx.measureText(text).width + 12, x0 = -Math.round(w / 2), wr = Math.ceil(w);
+    ctx.fillStyle = K.tinta; ctx.fillRect(x0 - 2, -11, wr + 4, 22); // contorno de tinta de 2 px, esquinas rectas
+    ctx.fillStyle = bg; ctx.fillRect(x0, -9, wr, 18);
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, 0.5);
+    ctx.restore();
+    return w / Z;
+  }
+  function bubble(text, cx, cy) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1 / Z, 1 / Z); bubbleAt(text, 0, 0); ctx.restore();
+  }
+  function bubbleAt(text, cx, cy) {
+    ctx.font = K.fGlobo;
+    const w = Math.min(220, ctx.measureText(text).width + 16), x0 = Math.round(cx - w / 2), wr = Math.ceil(w);
+    ctx.fillStyle = K.tinta; ctx.fillRect(x0 - 2, cy - 28, wr + 4, 26); ctx.fillRect(cx - 4, cy - 2, 8, 2); ctx.fillRect(cx - 2, cy, 4, 2); // contorno y colita escalonada
+    ctx.fillStyle = K.texto; ctx.fillRect(x0, cy - 26, wr, 22); ctx.fillRect(cx - 4, cy - 4, 8, 2); ctx.fillRect(cx - 2, cy - 2, 4, 2);
+    ctx.fillStyle = K.tinta; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    let t = text; while (ctx.measureText(t).width > w - 14 && t.length > 4) t = t.slice(0, -2);
+    if (t !== text) t = t.slice(0, -1) + "…";
+    ctx.fillText(t, cx, cy - 15);
+  }
+  const isConnected = a => connections.some(k => (a.peer ? k.peer === a.peer : k.name === a.name));
+  function avatar(a) {
+    const [cx, cy] = iso(a.x, a.y);
+    const hidden = !a.isMe && a.visible === false;
+    let head = cy - 41;
+    if (spritesOn) {
+      const q = Z * DPR, X = Math.round((cx - 16) * q) / q, Y = Math.round((cy - 61) * q) / q; // alinear al pixel de pantalla
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(loaded.get("sombra"), X, Y, 32, 64);
+      const s = hidden ? anon() : sheetFor(a.look || lookFromSeed(a.key));
+      if (s) ctx.drawImage(a.flip ? s.izq : s.der, frameOf(a) * 64, (a.back ? 1 : 0) * 128, 64, 128, X, Y, 32, 64);
+      head = cy - 60;
+    } else { // respaldo si sprites.js no cargó
+      ctx.fillStyle = K.sombra; ctx.beginPath(); ctx.ellipse(cx, cy, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = a.color; ctx.fillRect(cx - 8, cy - 26, 16, 24);
+      ctx.fillStyle = K.calido1; ctx.beginPath(); ctx.arc(cx, cy - 33, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = K.tinta; ctx.beginPath(); ctx.arc(cx, cy - 36, 8, Math.PI, 0); ctx.fill();
+    }
+    const label = a.isMe ? "Tú" : hidden ? "En privado" : a.name + (a.bot ? " · ejemplo" : "");
+    const ly = head - 11 / Z;
+    const w = pill(label, cx, ly, a.isMe ? K.texto : K.fondo, a.isMe ? K.tinta : hidden ? K.texto2 : K.texto);
+    // Señales de la lámina: "conectado contigo" (coral) y "eligió no ser visible". Misma escala que el personaje.
+    const icon = (hidden || (a.isMe && !visible)) ? "no-visible" : (!a.isMe && isConnected(a)) ? "conectado" : null;
+    if (icon && loaded.get(icon)) { const im = loaded.get(icon), iw = im.width / 2, ih = im.height / 2; ctx.drawImage(im, cx - w / 2 - iw - 3 / Z, ly - ih / 2, iw, ih); }
+    if (a.say && now() - a.sayAt < 6000) bubble(a.say, cx, ly - 11 / Z);
+    a._sx = cx; a._sy = cy;
+  }
+  // ---------- decorado ----------
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const at = k => k.split(",").map(Number);
+  const onScreen = (cx, cy, m = 80) => cx > -m && cy > -m && cx < W / Z + m && cy < H / Z + m * 2;
+  function poly(pts, fill) { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); ctx.fill(); }
+  function shadow(cx, cy, rx, ry) { ctx.fillStyle = K.sombra; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+  function tileColor(x, y) {
+    const odd = (x + y) % 2;
+    if (zoneAt(x, y)?.kind === "juego") return [x % 2 ? K.pasto2 : K.pasto3, K.pasto1];
+    if (isPath(x, y)) return [K.piedra2, K.piedra1];
+    return [K.pasto1, K.linea];
+  }
+  const FLOWERS = [K.coral, K.calido1, K.piedra4, K.texto, K.calido2];
+  function flowers(cx, cy, x, y) {
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = FLOWERS[Math.floor(hash(x, y, 10 + i) * FLOWERS.length)];
+      ctx.fillRect(Math.round(cx - 14 + hash(x, y, 20 + i) * 28), Math.round(cy - 6 + hash(x, y, 30 + i) * 12), 2, 2);
+    }
+  }
+  function seg(x0, y0, x1, y1) { const [a, b] = iso(x0, y0), [c, d] = iso(x1, y1); ctx.moveTo(a, b); ctx.lineTo(c, d); }
+  function pitchLines() {
+    const z = CANCHA, l = z.x0 - .5, r = z.x1 + .5, t = z.y0 - .5, b = z.y1 + .5;
+    ctx.strokeStyle = K.tiza; ctx.lineWidth = 1.5; ctx.beginPath();
+    seg(l, t, r, t); seg(r, t, r, b); seg(r, b, l, b); seg(l, b, l, t); seg(MX, t, MX, b);
+    seg(l, MY - 1.6, l + 1.4, MY - 1.6); seg(l + 1.4, MY - 1.6, l + 1.4, MY + 1.6); seg(l + 1.4, MY + 1.6, l, MY + 1.6);
+    seg(r, MY - 1.6, r - 1.4, MY - 1.6); seg(r - 1.4, MY - 1.6, r - 1.4, MY + 1.6); seg(r - 1.4, MY + 1.6, r, MY + 1.6);
+    ctx.stroke();
+    const [cx, cy] = iso(MX, MY); ctx.beginPath(); ctx.ellipse(cx, cy, 1.2 * TW / Math.SQRT2, 1.2 * TH / Math.SQRT2, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  let rayNext = 0, rayDone = 0, rayTile = "";
+  function rayuelaChalk() {
+    RAYUELA.forEach(([x, y], i) => {
+      const [cx, cy] = iso(x, y); if (!onScreen(cx, cy)) return;
+      ctx.beginPath(); ctx.moveTo(cx, cy - TH * .36); ctx.lineTo(cx + TW * .36, cy); ctx.lineTo(cx, cy + TH * .36); ctx.lineTo(cx - TW * .36, cy); ctx.closePath();
+      if (i === rayNext && rayNext > 0) { ctx.fillStyle = K.luzPiso; ctx.fill(); }
+      ctx.strokeStyle = K.tiza; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = K.texto; ctx.font = K.fNum; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), cx, cy + 1);
+    });
+    const [x, y] = RAYUELA[RAYUELA.length - 1], [cx, cy] = iso(x - 1, y);
+    if (onScreen(cx, cy)) pill("Rayuela · cielo", cx, cy - 6, K.fondo, K.texto);
+  }
+  // Halos de luz pre-dibujados una vez: crear gradientes en cada cuadro es caro en celulares.
+  const glows = new Map();
+  function glow(r, tinte, a) { // anillos de borde duro en vez de degradado, como la luz de los faroles de la marca
+    const key = r + tinte + a; if (glows.has(key)) return glows.get(key);
+    const c = document.createElement("canvas"); c.width = c.height = r * 4; const g = c.getContext("2d");
+    [[1, .16], [.66, .3], [.36, .5]].forEach(([k, m]) => { g.fillStyle = alfa(tinte, a * m); g.beginPath(); g.arc(r * 2, r * 2, r * 2 * k, 0, Math.PI * 2); g.fill(); });
+    glows.set(key, c); return c;
+  }
+  function lampGlow(k) {
+    const [x, y] = at(k), [cx, cy] = iso(x, y); if (!onScreen(cx, cy, 120)) return;
+    ctx.drawImage(glow(90, K.farol, .2), cx - 90, cy - 45, 180, 90);
+  }
+  function lamp(k) {
+    const [x, y] = at(k), [cx, cy] = iso(x, y);
+    ctx.fillStyle = K.tinta; ctx.fillRect(cx - 5, cy - 3, 10, 4);
+    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 2, cy - 44, 4, 42);
+    ctx.drawImage(glow(18, K.calido1, .7), cx - 18, cy - 66, 36, 36);
+    ctx.fillStyle = K.calido1; ctx.fillRect(cx - 4, cy - 53, 8, 9);
+    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 6, cy - 56, 12, 3); ctx.fillRect(cx - 5, cy - 44, 10, 2);
+  }
+  function tree(k) {
+    const [x, y] = at(k), [cx, cy] = iso(x, y), s = 0.8 + hash(x, y, 3) * 0.5, dark = hash(x, y, 4) < .5;
+    shadow(cx, cy, 16 * s, 7 * s);
+    ctx.fillStyle = K.calido3; ctx.fillRect(cx - 3, cy - 18 * s, 6, 18 * s);
+    ctx.fillStyle = dark ? K.pasto2 : K.pasto3; ctx.beginPath(); ctx.arc(cx, cy - 30 * s, 17 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? K.pasto3 : K.luzHoja; ctx.beginPath(); ctx.arc(cx - 5 * s, cy - 35 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
+  }
+  function bench(k) {
+    const [x, y] = at(k), [cx, cy] = iso(x, y);
+    ctx.fillStyle = K.tinta; ctx.fillRect(cx - 13, cy - 7, 3, 7); ctx.fillRect(cx + 10, cy - 7, 3, 7);
+    poly([[cx - 18, cy - 8], [cx, cy - 16], [cx + 18, cy - 8], [cx, cy]], K.calido3);
+    poly([[cx - 18, cy - 8], [cx, cy], [cx, cy + 2], [cx - 18, cy - 6]], K.tinta);
+    poly([[cx, cy], [cx + 18, cy - 8], [cx + 18, cy - 6], [cx, cy + 2]], K.tinta);
+  }
+  function fountain() {
+    const [cx, cy] = iso(C, C);
+    ctx.fillStyle = K.piedra3; ctx.beginPath(); ctx.ellipse(cx, cy - TH / 2, 56, 28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = K.piedra4; ctx.beginPath(); ctx.ellipse(cx, cy - TH / 2 - 4, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = K.farol; ctx.beginPath(); ctx.moveTo(cx, cy - 64); ctx.lineTo(cx + 6, cy - 46); ctx.lineTo(cx - 6, cy - 46); ctx.closePath(); ctx.fill();
+    pill("Stellar", cx, cy - 74, K.fondo, K.texto, K.fRotulo);
+  }
+  function quiosco() {
+    const ox = QUIOSCO.x0 - .5, oy = QUIOSCO.y0 - .5;
+    const P = (x, y, h = 0) => { const [a, b] = iso(ox + x, oy + y); return [a, b - h]; };
+    poly([P(0, 0, 6), P(2, 0, 6), P(2, 2, 6), P(0, 2, 6)], K.piedra4);
+    poly([P(0, 2, 6), P(2, 2, 6), P(2, 2), P(0, 2)], K.piedra1);
+    poly([P(2, 0, 6), P(2, 2, 6), P(2, 2), P(2, 0)], K.piedra3);
+    ctx.fillStyle = K.texto;
+    [[.25, .25], [1.75, .25], [1.75, 1.75], [.25, 1.75]].forEach(([x, y]) => { const [a, b] = P(x, y, 6); ctx.fillRect(a - 1.5, b - 36, 3, 36); });
+    const ap = P(1, 1, 72), n = P(-.15, -.15, 40), e = P(2.15, -.15, 40), s = P(2.15, 2.15, 40), w = P(-.15, 2.15, 40);
+    poly([n, e, ap], K.calido3); poly([w, n, ap], K.calido3); poly([w, s, ap], K.calido2); poly([s, e, ap], K.calido2); poly([s, e, ap], K.linea);
+    ctx.fillStyle = K.calido1; ctx.beginPath(); ctx.arc(ap[0], ap[1] - 3, 3, 0, Math.PI * 2); ctx.fill();
+    pill("Quiosco", ap[0], ap[1] - 16, K.fondo, K.texto, K.fRotulo);
+  }
+  function cart() {
+    const [cx, cy] = iso(CART[0], CART[1]);
+    shadow(cx, cy - 2, 20, 8);
+    ctx.fillStyle = K.calido3; ctx.fillRect(cx - 15, cy - 22, 30, 14);
+    ctx.fillStyle = K.calido2; ctx.fillRect(cx - 16, cy - 25, 32, 4);
+    ctx.fillStyle = K.texto; ctx.fillRect(cx - 11, cy - 19, 22, 6);
+    ctx.fillStyle = K.tinta; [-9, 9].forEach(d => { ctx.beginPath(); ctx.arc(cx + d, cy - 6, 4, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 1, cy - 50, 2, 26);
+    for (let i = 0; i < 6; i++) {
+      const a0 = Math.PI + i * Math.PI / 6;
+      ctx.fillStyle = i % 2 ? K.texto : K.calido2; ctx.beginPath(); ctx.moveTo(cx, cy - 46); ctx.ellipse(cx, cy - 46, 26, 13, 0, a0, a0 + Math.PI / 6); ctx.closePath(); ctx.fill();
+    }
+    pill("Sopaipillas", cx, cy - 70, K.fondo, K.texto, K.fRotulo);
+  }
+  function goalFrame(side) { // side -1: arco en x0, +1: arco en x1
+    const gx = side < 0 ? CANCHA.x0 - .5 : CANCHA.x1 + .5, back = gx + side * .6, h = 20;
+    const A = iso(gx, MY - 1.1), B = iso(gx, MY + 1.1), A2 = iso(back, MY - 1.1), B2 = iso(back, MY + 1.1);
+    ctx.strokeStyle = K.tizaSuave; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i <= 4; i++) { const px = A2[0] + (B2[0] - A2[0]) * i / 4, py = A2[1] + (B2[1] - A2[1]) * i / 4; ctx.moveTo(px, py); ctx.lineTo(px, py - h); }
+    ctx.moveTo(A2[0], A2[1] - h); ctx.lineTo(B2[0], B2[1] - h); ctx.moveTo(A[0], A[1] - h); ctx.lineTo(A2[0], A2[1] - h); ctx.moveTo(B[0], B[1] - h); ctx.lineTo(B2[0], B2[1] - h);
+    ctx.stroke();
+    ctx.strokeStyle = K.texto; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(A[0], A[1] - h); ctx.lineTo(B[0], B[1] - h); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+
+  // ---------- juegos: pelota, estrellas, rayuela ----------
+  const ball = { x: MX, y: MY, vx: 0, vy: 0, last: null, t: 0, resetAt: 0, spin: 0 };
+  const goals = new Map(), starsBy = new Map(), stars = [];
+  function drawBall() {
+    const [cx, cy] = iso(ball.x, ball.y), by = cy - 5;
+    shadow(cx, cy, 6, 3);
+    ctx.fillStyle = K.texto; ctx.beginPath(); ctx.arc(cx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = K.tinta; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = K.tinta; ctx.beginPath(); ctx.arc(cx + Math.cos(ball.spin) * 2, by + Math.sin(ball.spin) * 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    ball._sx = cx; ball._sy = by;
+  }
+  function spawnStar() {
+    for (let i = 0; i < 80; i++) {
+      const x = Math.floor(Math.random() * N), y = Math.floor(Math.random() * N);
+      if (!botOk(x, y) || zoneAt(x, y) || BENCH_SET.has(x + "," + y) || stars.some(s => s.x === x && s.y === y)) continue;
+      stars.push({ x, y }); return;
+    }
+  }
+  for (let i = 0; i < 16; i++) spawnStar();
+  function drawStar(s) {
+    const [cx, cy] = iso(s.x, s.y), y = cy - 16 + (REDUCED ? 0 : Math.sin(now() / 300 + s.x) * 2.5);
+    shadow(cx, cy, 5, 2);
+    ctx.drawImage(glow(15, K.farol, .5), cx - 15, y - 15, 30, 30);
+    ctx.fillStyle = K.farol; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(cx + Math.cos(a) * r, y + Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+  }
+  const whoIs = a => !a ? "Nadie" : a.isMe ? "Tú" : a.visible === false ? "Alguien" : a.name;
+  function starsStep() {
+    for (const a of everyone()) for (let i = stars.length - 1; i >= 0; i--) {
+      const s = stars[i]; if (Math.abs(a.x - s.x) > .45 || Math.abs(a.y - s.y) > .45) continue;
+      stars.splice(i, 1); starsBy.set(a.key, (starsBy.get(a.key) || 0) + 1); setTimeout(spawnStar, 2500);
+      if (a.isMe) { toast(`Estrella +1. Llevas ${starsBy.get("me")}.`); buzz(12); }
+    }
+  }
+  function goal(t) {
+    const a = ball.last;
+    if (a) { goals.set(a.key, (goals.get(a.key) || 0) + 1); a.say = "¡Goool!"; a.sayAt = now(); }
+    ball.vx = ball.vy = 0; ball.resetAt = t + 1400;
+    if (a?.isMe) { toast(`¡Gol! Llevas ${goals.get("me")}.`); buzz([30, 40, 30]); } else if (me.zone === "cancha") toast(`¡Gol de ${whoIs(a)}!`);
+  }
+  function ballStep(dt, t) {
+    const b = ball;
+    if (b.resetAt) { if (t > b.resetAt) { b.x = MX; b.y = MY; b.vx = b.vy = 0; b.resetAt = 0; } return; }
+    if (t - b.t > 220) for (const a of everyone()) { // patear: caminar contra la pelota
+      const dx = b.x - a.x, dy = b.y - a.y;
+      if (!a.moving || Math.hypot(dx, dy) > .42) continue;
+      const ux = dx + (a.ux || 0) * .6, uy = dy + (a.uy || 0) * .6, m = Math.hypot(ux, uy) || 1, sp = 5 + Math.random() * 2;
+      b.vx = ux / m * sp; b.vy = uy / m * sp; b.last = a; b.t = t; break;
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    const f = Math.exp(-1.5 * dt); b.vx *= f; b.vy *= f; b.spin += Math.hypot(b.vx, b.vy) * dt * 4;
+    if (Math.hypot(b.vx, b.vy) < .05) b.vx = b.vy = 0;
+    const r = .15, L = CANCHA.x0 - .5, R = CANCHA.x1 + .5, T = CANCHA.y0 - .5, B = CANCHA.y1 + .5, mouth = Math.abs(b.y - MY) < 1.05;
+    if (b.x < L + r && !mouth) { b.x = L + r; b.vx = Math.abs(b.vx) * .6; }
+    if (b.x > R - r && !mouth) { b.x = R - r; b.vx = -Math.abs(b.vx) * .6; }
+    if (b.y < T + r) { b.y = T + r; b.vy = Math.abs(b.vy) * .6; }
+    if (b.y > B - r) { b.y = B - r; b.vy = -Math.abs(b.vy) * .6; }
+    if (b.x < L - .35 || b.x > R + .35) goal(t);
+  }
+  function rayuelaStep() {
+    const k = Math.round(me.x) + "," + Math.round(me.y); if (k === rayTile) return; rayTile = k;
+    const i = RAYUELA.findIndex(([x, y]) => x + "," + y === k); if (i < 0) return;
+    if (i !== rayNext) { rayNext = i === 0 ? 1 : 0; return; }
+    rayNext++;
+    if (rayNext === 1) toast("Rayuela: pisa las casillas del 1 al 8 en orden.");
+    if (rayNext === RAYUELA.length) { rayDone++; rayNext = 0; me.say = "¡Cielo!"; me.sayAt = now(); toast(`¡Llegaste al cielo! Rayuelas completas: ${rayDone}.`); }
+  }
+
+  // ---------- minimapa ----------
+  const MM = { w: 180, h: 90, x: 0, y: 0, box: null };
+  let mmBase = null;
+  const mmPos = (x, y) => { const k = MM.w / (N * TW); return [MM.w / 2 + (x - y) * TW / 2 * k, (x + y + 1) * TH / 2 * k]; };
+  function buildMinimap() {
+    const c = document.createElement("canvas"); c.width = MM.w * 2; c.height = MM.h * 2;
+    const g = c.getContext("2d"), k = MM.w / (N * TW), hw = TW / 2 * k, hh = TH / 2 * k; g.scale(2, 2);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const [px, py] = mmPos(x, y), z = zoneAt(x, y), key = x + "," + y;
+      g.fillStyle = TREES.includes(key) ? K.pasto3 : Math.abs(x - C + .5) < 1 && Math.abs(y - C + .5) < 1 ? K.piedra4 : z ? z.color : isPath(x, y) ? K.piedra3 : K.pasto1;
+      g.beginPath(); g.moveTo(px, py - hh); g.lineTo(px + hw, py); g.lineTo(px, py + hh); g.lineTo(px - hw, py); g.closePath(); g.fill();
+    }
+    mmBase = c;
+  }
+  function leader() {
+    let best = null; everyone().forEach(a => { const n = starsBy.get(a.key) || 0; if (n && (!best || n > best.n)) best = { n, name: whoIs(a) }; }); return best;
+  }
+  function hud() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const small = W < 600 || touchUI(); MM.w = small ? 120 : 180; MM.h = MM.w / 2;
+    if (!mmBase || mmBase.width !== MM.w * 2) buildMinimap();
+    // En celular el minimapa va arriba a la derecha: abajo están el joystick y los botones.
+    const bw = MM.w + 16, bh = MM.h + (small ? 34 : 50), bx = small ? W - bw - 8 : 10, by = small ? 8 : H - 58 - bh;
+    MM.x = bx + 8; MM.y = by + 8; MM.box = [bx, by, bw, bh];
+    ctx.fillStyle = K.tinta; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = K.borde; ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4); ctx.fillStyle = K.fondo; ctx.fillRect(bx + 4, by + 4, bw - 8, bh - 8); // panel recto: tinta, borde, fondo
+    ctx.drawImage(mmBase, MM.x, MM.y, MM.w, MM.h);
+    const dot = (x, y, r, c) => { const [px, py] = mmPos(x, y); ctx.fillStyle = c; ctx.fillRect(Math.round(MM.x + px - r), Math.round(MM.y + py - r), Math.round(r * 2), Math.round(r * 2)); }; // puntos cuadrados
+    stars.forEach(s => dot(s.x, s.y, 1, K.farol));
+    dot(ball.x, ball.y, 1.5, K.texto);
+    [...bots, ...peers].forEach(a => dot(a.x, a.y, 1.5, a.visible === false ? K.piedra4 : K.texto2));
+    dot(me.x, me.y, 4, K.tinta); dot(me.x, me.y, 3, K.texto);
+    const mine = starsBy.get("me") || 0, lead = leader();
+    ctx.font = K.fEtq; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = K.texto;
+    ctx.fillText(small ? `Estrellas ${mine} · Goles ${goals.get("me") || 0}` : `Estrellas: ${mine}` + (lead ? ` · líder: ${lead.name} (${lead.n})` : ""), bx + 8, by + MM.h + 26);
+    if (!small) { ctx.fillStyle = K.texto2; ctx.fillText(`Goles: ${goals.get("me") || 0} · Rayuelas: ${rayDone} · toca el mapa para ir`, bx + 8, by + MM.h + 42); }
+  }
+  function minimapHit(sx, sy) {
+    if (!MM.box) return false;
+    const [bx, by, bw, bh] = MM.box; if (sx < bx || sy < by || sx > bx + bw || sy > by + bh) return false;
+    const k = MM.w / (N * TW), u = (sx - MM.x - MM.w / 2) / (TW / 2 * k), v = (sy - MM.y) / (TH / 2 * k) - 1;
+    const gx = Math.round((u + v) / 2), gy = Math.round((v - u) / 2);
+    if (gx >= 0 && gy >= 0 && gx < N && gy < N) goNear(gx, gy);
+    return true;
+  }
+
+  function everyone() { return [me, ...bots, ...peers]; }
+  let camReady = false;
+  function draw() {
+    ctx.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);
+    ctx.clearRect(0, 0, W / Z, H / Z);
+    const tx = W / Z / 2 - (me.x - me.y) * TW / 2, ty = H / Z / 2 - (me.x + me.y) * TH / 2 + 20;
+    if (!camReady) { camX = tx; camY = ty; camReady = true; }
+    camX += (tx - camX) * 0.12; camY += (ty - camY) * 0.12;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const [cx, cy] = iso(x, y); if (!onScreen(cx, cy, TW)) continue;
+      const z = zoneAt(x, y), [fill, stroke] = tileColor(x, y);
+      diamond(x, y, fill, stroke);
+      if (z && z.kind !== "juego") { ctx.globalAlpha = .22; diamond(x, y, z.color); ctx.globalAlpha = 1; }
+      const m = mural.get(x + "," + y); if (m && z?.kind === "mural") { ctx.globalAlpha = .9; diamond(x, y, m); ctx.globalAlpha = 1; }
+      if (z?.kind === "sala" && levelOf(me) < z.need && (x === z.x0 || y === z.y0)) diamond(x, y, K.cerrada);
+      if (!z && !isPath(x, y) && !BLOCK.has(x + "," + y) && hash(x, y, 2) < .12) flowers(cx, cy, x, y);
+    }
+    pitchLines(); rayuelaChalk();
+    ctx.globalCompositeOperation = "lighter"; LAMPS.forEach(lampGlow); ctx.globalCompositeOperation = "source-over";
+    // cosas ordenadas de atrás hacia adelante
+    const items = [];
+    const push = (x, y, d, f) => { const [cx, cy] = iso(x, y); if (onScreen(cx, cy, 140)) items.push({ d, f }); };
+    TREES.forEach(k => { const [x, y] = at(k); push(x, y, x + y, () => tree(k)); });
+    BENCHES.forEach(k => { const [x, y] = at(k); push(x, y, x + y - .05, () => bench(k)); });
+    LAMPS.forEach(k => { const [x, y] = at(k); push(x, y, x + y, () => lamp(k)); });
+    push(C, C, 2 * C, fountain);
+    push(QUIOSCO.x0 + .5, QUIOSCO.y0 + .5, QUIOSCO.x0 + QUIOSCO.y0 + 2.5, quiosco);
+    push(CART[0], CART[1], CART[0] + CART[1], cart);
+    push(CANCHA.x0 - .5, MY, CANCHA.x0 - .5 + MY - 1.2, () => goalFrame(-1));
+    push(CANCHA.x1 + .5, MY, CANCHA.x1 + .5 + MY + 1.2, () => goalFrame(1));
+    stars.forEach(s => push(s.x, s.y, s.x + s.y, () => drawStar(s)));
+    push(ball.x, ball.y, ball.x + ball.y, drawBall);
+    everyone().forEach(a => items.push({ d: a.x + a.y + 0.01, f: () => avatar(a) }));
+    items.sort((a, b) => a.d - b.d).forEach(i => i.f());
+    // carteles de las zonas
+    const ppl = everyone();
+    ZONES.forEach(z => {
+      const [cx, cy] = iso((z.x0 + z.x1) / 2, z.y0 - 0.6); if (!onScreen(cx, cy, 160)) return;
+      const here = ppl.filter(a => zoneAt(Math.round(a.x), Math.round(a.y)) === z).length;
+      pill(z.name, cx, cy - 30, z.color, K.tinta, K.fZona);
+      pill(z.kind === "sala" && levelOf(me) < z.need ? "Cerrada · " + z.status : here + " aquí · " + z.status, cx, cy - 10, K.fondo, K.texto);
+    });
+    hud();
+  }
+
+  // ---------- movement ----------
+  function step(a, dt) {
+    if (!a.path.length) { a.moving = false; return; }
+    const [nx, ny] = a.path[0], dx = nx - a.x, dy = ny - a.y, dist = Math.hypot(dx, dy), sp = 3.2 * dt;
+    face(a, dx, dy); a.moving = true; a.walk = (a.walk || 0) + Math.min(dist, sp); a.idleAt = now();
+    if (dist <= sp) { a.x = nx; a.y = ny; a.path.shift(); } else { a.x += dx / dist * sp; a.y += dy / dist * sp; }
+  }
+  function goTo(x, y) {
+    const p = bfs(Math.round(me.x), Math.round(me.y), x, y, walkable);
+    if (p) { me.path = p; sendPresence(); }
+  }
+  function goNear(x, y) { // si tocas un árbol o un farol, camina a la baldosa libre más cercana
+    for (let r = 0; r < 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const p = bfs(Math.round(me.x), Math.round(me.y), x + dx, y + dy, walkable);
+      if (p) { me.path = p; sendPresence(); return true; }
+    }
+    return false;
+  }
+  function botThink(b, t) {
+    if (t < b.next || b.path.length) return;
+    b.next = t + 2500 + Math.random() * 4500;
+    const pick = Math.random(), rnd = n => Math.floor(Math.random() * n);
+    let tx, ty;
+    if (pick < 0.35) { const z = ZONES[Math.random() < 0.6 ? 0 : rnd(3)]; tx = z.x0 + rnd(5); ty = z.y0 + rnd(5); }
+    else if (pick < 0.5) { tx = Math.round(ball.x); ty = Math.round(ball.y); b.next = t + 900 + Math.random() * 1500; }
+    else if (pick < 0.6 && stars.length) { const s = stars[rnd(stars.length)]; tx = s.x; ty = s.y; }
+    else if (pick < 0.7) { [tx, ty] = at(BENCHES[rnd(BENCHES.length)]); }
+    else if (pick < 0.76) { tx = CART[0] + 1; ty = CART[1]; }
+    else { tx = rnd(N); ty = rnd(N); }
+    const p = bfs(Math.round(b.x), Math.round(b.y), tx, ty, botOk); if (p) b.path = p;
+    if (Math.random() < 0.35) { b.say = LINES[Math.floor(Math.random() * LINES.length)]; b.sayAt = t; }
+    const z = zoneAt(Math.round(b.x), Math.round(b.y));
+    if (z?.kind === "mural" && Math.random() < 0.6) { mural.set(Math.round(b.x) + "," + Math.round(b.y), PAINT[Math.floor(Math.random() * PAINT.length)]); }
+  }
+  function checkZone() {
+    const z = zoneAt(Math.round(me.x), Math.round(me.y));
+    const id = z ? z.id : null;
+    if (id === me.zone) return;
+    const old = ZONES.find(q => q.id === me.zone);
+    if (old?.id === "taller" && checkedIn) log(`Saliste de ${old.name}`);
+    me.zone = id;
+    if (z?.id === "taller") { if (!signedIn) openSignIn("Para hacer check-in primero crea tu cuenta."); else openDoor(z); }
+    else if (z?.kind === "evento") toast(`${z.name} todavía no empieza. El check-in abre el día del evento.`);
+    else if (z?.kind === "mural") toast("Mural del Chapter: toca una baldosa para pintarla.");
+    else if (z?.kind === "sala") toast("Entraste a la Sala builders.");
+    else if (z?.kind === "juego") toast("Cancha: camina contra la pelota para patearla y métela en un arco.");
+    sendPresence(); renderPanels();
+  }
+
+  // ---------- teclado: W A S D (o flechas) mueven en la dirección de la pantalla ----------
+  const KEYS = { w: "up", a: "left", s: "down", d: "right", arrowup: "up", arrowleft: "left", arrowdown: "down", arrowright: "right" };
+  const held = new Set();
+  window.addEventListener("keydown", e => {
+    const k = KEYS[e.key.toLowerCase()]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || "")) return; // escribiendo en el chat o en un formulario
+    e.preventDefault(); held.add(k);
+  });
+  window.addEventListener("keyup", e => { const k = KEYS[e.key.toLowerCase()]; if (k) held.delete(k); });
+  window.addEventListener("blur", () => held.clear());
+  let keyTile = "";
+  function keyMove(dt) {
+    let sx, sy, force = 1;
+    if (joy.id !== null && Math.hypot(joy.x, joy.y) > 0.2) { sx = joy.x; sy = joy.y; force = Math.min(1, Math.max(0.45, Math.hypot(joy.x, joy.y))); }
+    else if (held.size) { sx = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0); sy = (held.has("down") ? 1 : 0) - (held.has("up") ? 1 : 0); }
+    else return false;
+    if (!sx && !sy) return false;
+    // de pantalla a la grilla isométrica (una baldosa mide 64 de ancho y 32 de alto)
+    let dx = sx / TW + sy / TH, dy = sy / TH - sx / TW; const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+    const sp = 3.2 * force * dt, ok = (x, y) => x > -0.5 && y > -0.5 && x < N - 0.5 && y < N - 0.5 && walkable(Math.round(x), Math.round(y));
+    me.path = []; face(me, dx, dy);
+    let nx = me.x + dx * sp, ny = me.y + dy * sp;
+    if (!ok(nx, ny)) { if (ok(nx, me.y)) ny = me.y; else if (ok(me.x, ny)) nx = me.x; else { nx = me.x; ny = me.y; } }
+    const moved = Math.hypot(nx - me.x, ny - me.y);
+    me.x = nx; me.y = ny; me.moving = moved > 0; me.walk = (me.walk || 0) + moved; me.idleAt = now();
+    const t = Math.round(me.x) + "," + Math.round(me.y); if (t !== keyTile) { keyTile = t; sendPresence(); }
+    return true;
+  }
+
+  // ---------- input ----------
+  function pickGrid(px, py) {
+    const rx = px - camX, ry = py - camY;
+    const gx = (rx / (TW / 2) + ry / (TH / 2)) / 2, gy = (ry / (TH / 2) - rx / (TW / 2)) / 2;
+    return [Math.round(gx), Math.round(gy)];
+  }
+  cv.addEventListener("pointerdown", e => {
+    touchSeen(e);
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size >= 2) { pinch = { d: fingerGap(), z: Z }; return; } // segundo dedo: pellizco, no camina
+    closeSheet(); closeChat();
+    const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / Z, py = (e.clientY - r.top) / Z;
+    if (minimapHit(e.clientX - r.left, e.clientY - r.top)) { $("card").hidden = true; return; }
+    const tol = e.pointerType === "touch" ? 10 / Z : 0; // el dedo es menos preciso que el mouse
+    const hit = everyone().filter(a => !a.isMe && a._sx !== undefined && Math.abs(a._sx - px) < 13 + tol && py > a._sy - 62 - tol && py < a._sy + 4 + tol);
+    if (hit.length) { openPerson(hit[hit.length - 1]); return; }
+    $("card").hidden = true;
+    if (ball._sx !== undefined && Math.hypot(ball._sx - px, ball._sy - py) < 10 + tol * 1.5) { goNear(Math.round(ball.x), Math.round(ball.y)); return; }
+    const [gx, gy] = pickGrid(px, py);
+    if (gx < 0 || gy < 0 || gx >= N || gy >= N) return;
+    const z = zoneAt(gx, gy);
+    if (z?.kind === "sala" && levelOf(me) < z.need) { openLock(z); return; }
+    if (z?.kind === "mural" && me.zone === "mural" && Math.hypot(gx - me.x, gy - me.y) < 2.5) { paint(gx, gy); return; }
+    goNear(gx, gy);
+  });
+  // Pellizco con dos dedos: abrir acerca, cerrar aleja.
+  const fingers = new Map(); let pinch = null;
+  const fingerGap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  cv.addEventListener("pointermove", e => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && fingers.size >= 2) { const k = fingerGap() / pinch.d; if (k > 1.25) setZoom(2); else if (k < 0.8) setZoom(1); }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(t => cv.addEventListener(t, e => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; }));
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+
+  // Joystick táctil: arrastras la perilla y caminas en esa dirección de la pantalla; más lejos = más rápido.
+  const joy = { x: 0, y: 0, id: null };
+  function touchUI() { return document.body.classList.contains("touch") || matchMedia("(pointer: coarse)").matches; }
+  function touchSeen(e) { if (e.pointerType === "touch" && !document.body.classList.contains("touch")) document.body.classList.add("touch"); }
+  function joyAt(e) {
+    const r = $("joy").getBoundingClientRect(), R = r.width / 2 - 14;
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const m = Math.hypot(dx, dy);
+    if (m > R) { dx *= R / m; dy *= R / m; }
+    $("joy").firstElementChild.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.x = dx / R; joy.y = dy / R;
+  }
+  $("joy").addEventListener("pointerdown", e => {
+    e.preventDefault(); touchSeen(e); closeSheet(); $("card").hidden = true;
+    joy.id = e.pointerId; $("joy").setPointerCapture(e.pointerId); joyAt(e);
+  });
+  $("joy").addEventListener("pointermove", e => { if (e.pointerId === joy.id) joyAt(e); });
+  ["pointerup", "pointercancel"].forEach(t => $("joy").addEventListener(t, e => {
+    if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; $("joy").firstElementChild.style.transform = "";
+  }));
+
+  // Botones de celular: saludar y chat.
+  $("wave").addEventListener("click", () => { me.say = "¡Hola!"; me.sayAt = now(); sendPresence(); buzz(10); });
+  function closeChat() { if ($("stage").classList.contains("chat-open")) { $("stage").classList.remove("chat-open"); $("say").blur(); } }
+  $("chatbtn").addEventListener("click", () => { closeSheet(); $("card").hidden = true; $("stage").classList.add("chat-open"); $("say").focus(); });
+  $("say").addEventListener("keydown", e => { if (e.key === "Escape") closeChat(); });
+
+  // Hoja de paneles (celular): la barra de abajo abre "Juntos ahora", "Mi perfil" o "En la red".
+  const SHEET_TITLES = { juntos: "Juntos ahora", perfil: "Mi perfil", log: "En la red" };
+  function openSheet(name) {
+    $("t-" + name).click(); $("sheet-title").textContent = SHEET_TITLES[name];
+    $("sheet").classList.add("open"); $("card").hidden = true; closeChat();
+    document.querySelectorAll(".mnav button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pane === name)));
+  }
+  function closeSheet() {
+    if (!$("sheet").classList.contains("open")) return;
+    $("sheet").classList.remove("open"); document.querySelectorAll(".mnav button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  }
+  document.querySelectorAll(".mnav button").forEach(b => b.addEventListener("click", () => {
+    if (b.getAttribute("aria-pressed") === "true") closeSheet(); else openSheet(b.dataset.pane);
+  }));
+  $("sheet-x").addEventListener("click", closeSheet);
+  function paint(x, y) {
+    paintIdx = (paintIdx + 1) % PAINT.length;
+    mural.set(x + "," + y, PAINT[paintIdx]);
+    myPaints.push([x, y, paintIdx]); if (myPaints.length > 30) myPaints.shift();
+    log(`Pintaste una baldosa del mural (${x}, ${y})`); sendPresence();
+    const color = paintIdx; enRed("Baldosa del mural", () => RED.pintar(x, y, color));
+  }
+
+  function card(build) { closeSheet(); closeChat(); const c = $("card"); c.replaceChildren(); build(c); c.hidden = false; c.scrollTop = 0; }
+  function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  function tagList(p, mio) { // rótulo + chips de la marca: ofrezco relleno, busco con borde (coral, lo social)
+    const t = el("div", null, "tags");
+    const fila = (rotulo, lista, cls) => { if (!lista.length) return; const f = el("div", null, "fila"); f.append(el("span", rotulo, "rotulo")); lista.forEach(x => f.append(el("span", x, cls))); t.append(f); };
+    fila(mio ? "Ofrezco" : "Ofrece", p?.ofrezco || [], "chip chip--ofrezco");
+    fila(mio ? "Busco" : "Busca", p?.busco || [], "chip");
+    return t;
+  }
+  function openPerson(a) {
+    if (a.visible === false) return card(c => {
+      const x = el("button", "Cerrar", "btn btn--fantasma"); x.type = "button"; x.onclick = () => $("card").hidden = true;
+      const row = el("div", null, "row"); row.append(x);
+      c.append(el("h3", "Alguien en privado"), el("p", "Eligió no ser visible: aparece como silueta y su nombre y perfil no se muestran."), row);
+    });
+    card(c => {
+      const h = el("h3", a.name); if (a.bot) h.append(el("span", "ejemplo", "etq etq--demo")); else h.append(el("span", "en línea", "etq"));
+      if (a.profile && typeof a.profile.lvl === "number") h.append(el("span", LEVELS[a.profile.lvl], "etq etq--nivel"));
+      const z = zoneAt(Math.round(a.x), Math.round(a.y));
+      const where = el("p", z ? "Está en " + z.name : "Está paseando por la plaza");
+      if (a.profile?.trabajo) c.append(el("p", "Trabaja en: " + a.profile.trabajo));
+      if (a.profile) c.append(tagList(a.profile));
+      const done = connections.some(k => k.name === a.name);
+      const row = el("div", null, "row");
+      const b = el("button", done ? "Ya están conectados" : "Conectar", "btn btn--social"); b.type = "button"; b.disabled = done;
+      b.onclick = () => connect(a, z);
+      const x = el("button", "Cerrar", "btn btn--fantasma"); x.type = "button"; x.onclick = () => $("card").hidden = true;
+      row.append(b, x);
+      c.prepend(h, where);
+      c.append(el("p", "La conexión queda guardada solo si los dos aceptan. Si ambos están en el evento, suma a tu nivel."), row);
+    });
+  }
+  // Una conexión cuenta para el nivel solo si ambos están ahora en el taller y yo hice check-in.
+  function atEvent(a) { return checkedIn && me.zone === "taller" && zoneAt(Math.round(a.x), Math.round(a.y))?.id === "taller"; }
+  function addConnection(k) {
+    const quien = everyone().find(a => (k.peer ? a.peer === k.peer : a.name === k.name)); // solo para ubicar el destello
+    connections.unshift(k);
+    if (k.counts) {
+      const before = levelOf(me); me.eventConns++;
+      const after = levelOf(me);
+      if (after > before) { log(`Subiste de nivel: ${LEVELS[after]}`); toast(`¡Subiste a ${LEVELS[after]}!` + (after >= 2 ? " La Sala builders se abrió." : ""), "social"); FX.destello(quien); FX.confeti(); return; }
+    }
+    toast(k.counts ? `${k.name} aceptó. +1 conexión en evento.` : `${k.name} aceptó. Conexión fuera de evento: no suma nivel.`, "social"); FX.destello(quien);
+  }
+  function connect(a, z) {
+    const where = z ? z.name : "la plaza", counts = atEvent(a);
+    log(`Le pediste conectar a ${a.name}` + (counts ? " en el evento" : ""));
+    enRed("Propuesta de conexión", () => RED.conectar(RED.cfg.personas.ana, counts));
+    if (a.bot) {
+      $("card").hidden = true; toast(`Le pediste conectar a ${a.name}…`, "social");
+      setTimeout(() => { log(`${a.name} aceptó: quedaron conectados`); addConnection({ name: a.name, where, at: hhmm(), counts }); renderPanels(); }, 1200);
+    } else { wants.add(a.peer); sendPresence(); $("card").hidden = true; toast(`Le pediste conectar a ${a.name}. Se confirma cuando acepte.`, "social"); }
+  }
+  function openLock(z) {
+    card(c => {
+      const lv = levelOf(me);
+      c.append(el("h3", z.name), el("p", `Abre desde el nivel ${LEVELS[z.need]}. Hoy eres ${LEVELS[lv]}.`));
+      c.append(el("p", "Sube de nivel yendo a eventos y conectando con gente mientras estás ahí. Mira tu avance en \"Mi perfil\"."));
+      const x = el("button", "Entendido", "btn"); x.type = "button"; x.onclick = () => $("card").hidden = true;
+      const row = el("div", null, "row"); row.append(x); c.append(row);
+    });
+  }
+
+  // ---------- QR de la puerta ----------
+  let qrTimer = null;
+  function drawQr(cvs, seed) {
+    const g = cvs.getContext("2d"), n = 25; cvs.width = n; cvs.height = n;
+    g.fillStyle = K.texto; g.fillRect(0, 0, n, n); g.fillStyle = K.tinta;
+    let s = seed * 9301 + 49297;
+    const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (rnd() < 0.48) g.fillRect(x, y, 1, 1);
+    for (const [ox, oy] of [[1, 1], [n - 8, 1], [1, n - 8]]) { g.fillStyle = K.texto; g.fillRect(ox - 1, oy - 1, 9, 9); g.fillStyle = K.tinta; g.fillRect(ox, oy, 7, 7); g.fillStyle = K.texto; g.fillRect(ox + 1, oy + 1, 5, 5); g.fillStyle = K.tinta; g.fillRect(ox + 2, oy + 2, 3, 3); }
+  }
+  function openDoor(z) {
+    if (checkedIn) { toast(`Volviste a ${z.name}.`); log(`Volviste a ${z.name}` + (visible ? "" : " en privado")); return; }
+    card(c => {
+      c.append(el("h3", "QR de la puerta"), el("p", `Pantalla de la entrada de ${z.name}. El código cambia cada 30 segundos: una foto reenviada deja de servir en unos 2 minutos.`));
+      const q = el("canvas", null, "qr"); const left = el("p", "", "muted");
+      const tick = () => { const w = Math.floor(Date.now() / 30000); drawQr(q, w); left.textContent = `Código ${w % 10000} · cambia en ${30 - Math.floor(Date.now() / 1000) % 30} s`; };
+      tick(); clearInterval(qrTimer); qrTimer = setInterval(() => { if ($("card").hidden) clearInterval(qrTimer); else tick(); }, 1000);
+      const row = el("div", null, "row");
+      const b = el("button", "Escanear con mi celular", "btn btn--principal"); b.type = "button";
+      b.onclick = () => {
+        clearInterval(qrTimer); $("card").hidden = true; checkedIn = true;
+        const before = levelOf(me); me.events.push(z.name);
+        log(`Check-in en ${z.name} con el QR de la puerta` + (visible ? "" : ", en privado"));
+        const vis = visible; enRed("Check-in con la firma del QR", () => RED.checkIn(vis));
+        const after = levelOf(me);
+        if (after > before) { log(`Subiste de nivel: ${LEVELS[after]}`); FX.confeti(); }
+        toast((visible ? `Check-in en ${z.name}. Apareces en "Juntos ahora".` : `Check-in en ${z.name} en privado.`) + " +1 evento.");
+        sendPresence(); renderPanels();
+      };
+      const x = el("button", "Ahora no", "btn btn--fantasma"); x.type = "button"; x.onclick = () => { clearInterval(qrTimer); $("card").hidden = true; };
+      row.append(b, x); c.append(q, left, row);
+    });
+  }
+
+  // ---------- cuenta con huella ----------
+  function tagPicker(label, list) {
+    const f = el("div", null, "elige"); f.setAttribute("role", "group"); f.setAttribute("aria-label", label); f.append(el("span", label, "rotulo"));
+    const t = el("div", null, "fila");
+    TAGS.forEach(tag => {
+      const b = el("button", tag, "chip"); b.type = "button";
+      const paint = () => b.setAttribute("aria-pressed", String(list.includes(tag))); // el chip elegido se rellena en coral (componentes.css)
+      b.onclick = () => { const i = list.indexOf(tag); if (i >= 0) list.splice(i, 1); else if (list.length < 3) list.push(tag); paint(); };
+      paint(); t.append(b);
+    });
+    f.append(t); return f;
+  }
+  function openSignIn(why) {
+    card(c => {
+      c.append(el("h3", signedIn ? "Tu perfil" : "Entra con tu huella"));
+      if (!signedIn) c.append(el("p", (why ? why + " " : "") + "Usas tu huella o la cara de tu celular. Sin claves que memorizar, sin instalar nada y sin costo para ti."));
+      const f = el("label", null, "campo"); f.append(document.createTextNode("¿En qué estás trabajando?"));
+      const inp = el("input"); inp.maxLength = 80; inp.value = me.profile.trabajo; inp.placeholder = "Ej: app de pagos para ferias libres"; f.append(inp);
+      const busco = [...me.profile.busco], ofrezco = [...me.profile.ofrezco];
+      c.append(f, tagPicker("Ofrezco (hasta 3)", ofrezco), tagPicker("Busco (hasta 3)", busco));
+      c.append(el("p", "Esto no queda grabado para siempre: lo puedes cambiar o borrar cuando quieras.", "muted"));
+      const row = el("div", null, "row");
+      const b = el("button", signedIn ? "Guardar" : "Crear con mi huella", "btn btn--principal"); b.type = "button";
+      b.onclick = () => {
+        if (!signedIn) log("Creaste tu cuenta con tu huella, sin costo para ti");
+        signedIn = true; me.profile = { trabajo: inp.value.trim().slice(0, 80), busco, ofrezco }; saveProfile();
+        $("passport").textContent = "Mi perfil"; $("passport").classList.remove("btn--principal"); $("card").hidden = true; toast("Listo. Camina al Taller IA + Raven para hacer check-in."); sendPresence(); renderPanels();
+        const z = zoneAt(Math.round(me.x), Math.round(me.y)); if (z?.id === "taller") openDoor(z);
+      };
+      const x = el("button", "Cerrar", "btn btn--fantasma"); x.type = "button"; x.onclick = () => $("card").hidden = true;
+      row.append(b, x); c.append(row);
+    });
+  }
+  // ---------- mi personaje (piezas combinables) ----------
+  function lookCanvas(l, view, flip) { // un cuadro "quieto" a escala 1:1 del dibujo (32x64)
+    const c = document.createElement("canvas"); c.width = 32; c.height = 64;
+    if (!spritesOn) return c;
+    const g = c.getContext("2d"), s = sheetFor(l); g.imageSmoothingEnabled = false;
+    g.drawImage(loaded.get("sombra"), 0, 0, 32, 64);
+    g.drawImage(flip ? s.izq : s.der, 0, view * 128, 64, 128, 0, 0, 32, 64);
+    return c;
+  }
+  function lookPreview(l) {
+    const p = el("div", null, "look-prev");
+    [[0, false], [0, true], [1, false], [1, true]].forEach(([v, f]) => p.append(lookCanvas(l, v, f)));
+    return p;
+  }
+  function openLook() {
+    card(c => {
+      const l = cleanLook(me.look);
+      const prev = el("div"); const redraw = () => { prev.replaceChildren(lookPreview(l)); me.look = cleanLook(l); saveLook(); sendPresence(); renderPanels(); };
+      c.append(el("h3", "Mi personaje"), prev);
+      const grid = el("div", null, "look-grid"); const selects = {};
+      ["cuerpo", "piel", "pelo", "color", "superior", "inferior"].forEach(k => {
+        const f = el("label", null, "campo"); f.append(document.createTextNode(k === "color" ? "Color de pelo" : k === "superior" ? "Arriba" : k === "inferior" ? "Abajo" : k[0].toUpperCase() + k.slice(1)));
+        const s = el("select"); OPC[k].forEach(v => { const o = el("option", NOMBRES[k][v]); o.value = v; s.append(o); }); s.value = String(l[k]);
+        s.onchange = () => { l[k] = k === "piel" ? Number(s.value) : s.value; redraw(); };
+        selects[k] = s; f.append(s); grid.append(f);
+      });
+      const checks = el("div", null, "checks"); const boxes = {};
+      OPC.accesorios.forEach(a => {
+        const lb = el("label"); const i = el("input"); i.type = "checkbox"; i.checked = l.accesorios.includes(a);
+        i.onchange = () => { l.accesorios = OPC.accesorios.filter(x => x === a ? i.checked : l.accesorios.includes(x)); redraw(); };
+        boxes[a] = i; lb.append(i, document.createTextNode(NOMBRES.accesorios[a])); checks.append(lb);
+      });
+      const row = el("div", null, "row");
+      const rnd = el("button", "Al azar", "btn btn--fantasma"); rnd.type = "button";
+      rnd.onclick = () => {
+        const r = arr => arr[Math.floor(Math.random() * arr.length)];
+        ["cuerpo", "piel", "pelo", "color", "superior", "inferior"].forEach(k => { l[k] = r(OPC[k]); selects[k].value = String(l[k]); });
+        l.accesorios = OPC.accesorios.filter(() => Math.random() < 0.3); OPC.accesorios.forEach(a => boxes[a].checked = l.accesorios.includes(a)); redraw();
+      };
+      const x = el("button", "Listo", "btn"); x.type = "button"; x.onclick = () => $("card").hidden = true;
+      row.append(x, rnd);
+      c.append(grid, el("span", "Accesorios", "rotulo"), checks, el("p", "Vistas: frente, frente reflejado, espalda, espalda reflejada. Se guarda solo en este navegador.", "muted"), row);
+      prev.append(lookPreview(l));
+    });
+  }
+  $("chat").addEventListener("submit", e => {
+    e.preventDefault(); const v = $("say").value.trim().slice(0, 80); if (!v) return;
+    me.say = v; me.sayAt = now(); $("say").value = ""; sendPresence(); closeChat();
+  });
+  $("visible").addEventListener("change", e => { visible = e.target.checked; if (checkedIn && me.zone === "taller") { log(visible ? "Ahora te ven en el evento" : "Ahora estás en privado en el evento"); const vis = visible; enRed("Visibilidad", () => RED.visibilidad(vis)); } sendPresence(); renderPanels(); });
+  $("passport").addEventListener("click", () => openSignIn());
+  if (signedIn) { $("passport").textContent = "Mi perfil"; $("passport").classList.remove("btn--principal"); }
+  ["", ...TAGS].forEach(t => { const o = el("option", t || "Todos"); o.value = t; $("filtro").append(o); });
+  $("filtro").addEventListener("change", e => { filterTag = e.target.value; renderPanels(); });
+  const tabs = ["juntos", "perfil", "log"];
+  tabs.forEach(t => $("t-" + t).addEventListener("click", () => tabs.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("p-" + u).hidden = u !== t; })));
+
+  // ---------- panels ----------
+  function renderPanels() {
+    const ppl = everyone();
+    const pj = $("j-list"); pj.replaceChildren();
+    let best = null;
+    ZONES.filter(z => z.kind === "evento" || z.kind === "sala" || z.kind === "mural" || z.kind === "juego").forEach(z => {
+      const inside = ppl.filter(a => zoneAt(Math.round(a.x), Math.round(a.y)) === z);
+      const shown = inside.filter(a => a.isMe ? visible : a.visible !== false).filter(a => !filterTag || (a.isMe ? me.profile : a.profile)?.ofrezco?.includes(filterTag));
+      const priv = inside.filter(a => a.isMe ? !visible : a.visible === false).length;
+      if (z.kind === "evento" && (!best || inside.length > best.n)) best = { z, n: inside.length };
+      const box = el("div", null, "ev");
+      const head = el("div", null, "ev-head"); const nm = el("span", z.name, "ev-name zona"); nm.style.setProperty("--z", z.color); // el color de la zona va solo en su etiqueta
+      const st = el("span", z.status, "etq" + (z.status === "En vivo" ? " etq--vivo" : z.status === "Próximo" ? " etq--proximo" : "")); st.style.setProperty("--fase", -(Date.now() % 1000) + "ms"); head.append(nm, st);
+      box.append(head, el("p", z.where + " · " + inside.length + (inside.length === 1 ? " persona" : " personas"), "muted"));
+      const chips = el("div", null, "people");
+      if (filterTag && !shown.length && inside.length) chips.append(el("span", `Nadie aquí ofrece ${filterTag}`, "muted"));
+      shown.forEach(a => { const ch = el(a.isMe ? "span" : "button", a.isMe ? "Tú" : a.name + (a.bot ? " (ejemplo)" : ""), a.isMe ? "chip chip--tu" : "chip"); if (!a.isMe) { ch.type = "button"; ch.onclick = () => openPerson(a); } chips.append(ch); });
+      if (priv > 0) chips.append(el("span", `+${priv} en privado`, "chip chip--privado"));
+      if (!inside.length) chips.append(el("span", "Nadie todavía", "muted"));
+      box.append(chips); pj.append(box);
+    });
+    const promo = $("promo"); promo.replaceChildren();
+    if (best && best.n) { const b = el("b", best.n + (best.n === 1 ? " persona del Chapter está" : " personas del Chapter están")); promo.append(b, document.createTextNode(` juntas en ${best.z.name} ahora. Camina hasta allá para sumarte.`)); }
+    else promo.textContent = "La plaza está tranquila. Camina a un evento para hacer check-in.";
+
+    const lv = levelOf(me), goal = NEXT[lv];
+    const sig = JSON.stringify([lv, me.events.length, me.eventConns, me.aportes, me.profile, signedIn, connections.length, me.look, spritesOn]);
+    if (sig === renderPanels.sig) return;
+    renderPanels.sig = sig;
+    const pp = $("p-perfil"); pp.replaceChildren();
+    const box = el("div", null, "panel panel--hundido nivel");
+    box.append(el("span", "Tu nivel", "rotulo"), el("span", LEVELS[lv], "level-name num"));
+    const ol = el("ol", null, "niveles"); LEVELS.forEach((n, i) => { const li = el("li", n, i < lv ? "hecho" : i === lv ? "actual" : ""); if (i === lv) li.setAttribute("aria-current", "step"); ol.append(li); }); box.append(ol);
+    if (goal) {
+      box.append(el("span", "Para llegar a " + LEVELS[lv + 1] + ":", "muted"));
+      [["Eventos", me.events.length, goal[0]], ["Conexiones en eventos", me.eventConns, goal[1]], ["Aportes reconocidos", me.aportes, goal[2]]].forEach(([n, v, m]) => {
+        if (!m) return;
+        const g = el("div", null, "goal"); const s = el("div", null, "medida"); s.append(el("span", n), el("b", Math.min(v, m) + " / " + m));
+        const bar = el("div", null, "barra" + (n === "Conexiones en eventos" ? " barra--social" : "")); const fill = el("i"); bar.style.setProperty("--p", Math.min(1, v / m)); bar.append(fill);
+        bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${n}: ${Math.min(v, m)} de ${m}`);
+        g.append(s, bar); box.append(g);
+      });
+      if (goal[2] > me.aportes) box.append(el("p", "Los aportes los da el organizador cuando das una charla, muestras tu proyecto o ayudas a organizar.", "muted"));
+    } else box.append(el("p", "Nivel máximo.", "muted"));
+    pp.append(box);
+    pp.append(el("h2", "Mi personaje", "rotulo"));
+    if (spritesOn) { const lb = el("button", "Cambiar mi personaje", "btn"); lb.type = "button"; lb.onclick = openLook; pp.append(lookPreview(me.look), lb); }
+    else pp.append(el("p", "No se pudieron cargar los personajes: se ven como figuras simples.", "muted"));
+    pp.append(el("h2", "En qué trabajo", "rotulo"));
+    if (signedIn) {
+      pp.append(el("p", me.profile.trabajo || "Sin contar todavía.", me.profile.trabajo ? "" : "muted"), tagList(me.profile, true));
+      const e = el("button", "Editar perfil", "btn"); e.type = "button"; e.onclick = () => openSignIn(); pp.append(e);
+    } else {
+      const e = el("button", "Entra con tu huella", "btn"); e.type = "button"; e.onclick = () => openSignIn(); pp.append(el("p", "Crea tu cuenta para mostrar en qué trabajas, qué buscas y qué ofreces.", "muted"), e);
+    }
+    pp.append(el("h2", "Sellos de asistencia (" + me.events.length + ")", "rotulo"));
+    const ul = el("ul", null, "plain"); me.events.forEach(s => ul.append(el("li", s, "sello"))); pp.append(ul);
+    pp.append(el("p", "Los dos primeros son de ejemplo. Cada sello sale del check-in con el QR de la puerta y no se puede pasar a otra persona.", "muted"));
+    pp.append(el("h2", "Conexiones (" + connections.length + ")", "rotulo"));
+    if (!connections.length) pp.append(el("p", "Toca a una persona en la plaza para conectar.", "muted"));
+    connections.forEach(k => pp.append(el("p", `${k.name} · ${k.where} · ${k.at}` + (k.counts ? " · suma nivel" : ""), "muted")));
+  }
+
+  // ---------- room (real people) ----------
+  function sendPresence() {
+    if (!room) return;
+    const z = zoneAt(Math.round(me.x), Math.round(me.y));
+    const dest = me.path.length ? me.path[me.path.length - 1] : [Math.round(me.x), Math.round(me.y)];
+    room.presence({ x: dest[0], y: dest[1], c: me.color, v: visible, z: z ? z.id : null, s: me.say, st: Date.now() - (now() - me.sayAt), p: myPaints, w: [...wants].slice(-20), ci: checkedIn, pf: signedIn ? me.profile : null, lk: me.look, demo: "la-plaza" }).catch(() => {});
+  }
+  const num = (v, lo, hi) => typeof v === "number" && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
+  function absorb(list) {
+    const known = new Map(peers.map(p => [p.peer, p]));
+    peers = [];
+    list.forEach(p => {
+      if (p.kind !== "viewer") return;
+      if (p.isMe && p.sameTab) { myPeer = p.peer; return; }
+      const pr = p.presence || {}, tx = num(pr.x, 0, N - 1), ty = num(pr.y, 0, N - 1);
+      if (tx === null || ty === null) return;
+      const old = known.get(p.peer);
+      const color = typeof pr.c === "string" && /^#[0-9a-fA-F]{6}$/.test(pr.c) ? pr.c : K.texto2;
+      const name = (p.by && names.get(p.by)) || (p.guest ? "Invitado" : "Alguien");
+      const said = typeof pr.s === "string" ? pr.s.slice(0, 80) : "";
+      const sayAt = typeof pr.st === "number" ? now() - (Date.now() - pr.st) : 0;
+      const tags = v => Array.isArray(v) ? v.filter(t => TAGS.includes(t)).slice(0, 3) : [];
+      const profile = pr.pf && typeof pr.pf === "object" ? { trabajo: typeof pr.pf.trabajo === "string" ? pr.pf.trabajo.slice(0, 80) : "", busco: tags(pr.pf.busco), ofrezco: tags(pr.pf.ofrezco) } : null;
+      const look = pr.lk && typeof pr.lk === "object" ? cleanLook(pr.lk) : lookFromSeed(p.peer);
+      peers.push({ key: "peer:" + p.peer, real: true, peer: p.peer, by: p.by, name, color, x: old ? old.x : tx, y: old ? old.y : ty, tx, ty, say: said, sayAt, visible: pr.v !== false, profile, ci: pr.ci === true, look,
+        back: old?.back, flip: old?.flip, walk: old?.walk, idleAt: old?.idleAt });
+      if (Array.isArray(pr.p)) pr.p.slice(-30).forEach(c => { if (Array.isArray(c) && zoneAt(c[0], c[1])?.kind === "mural" && PAINT[c[2]]) mural.set(c[0] + "," + c[1], PAINT[c[2]]); });
+      if (Array.isArray(pr.w) && myPeer && pr.w.includes(myPeer) && wants.has(p.peer) && !connections.some(k => k.peer === p.peer)) {
+        const z = zoneAt(Math.round(me.x), Math.round(me.y));
+        const counts = checkedIn && pr.ci === true && me.zone === "taller" && pr.z === "taller";
+        log(`${name} y tú quedaron conectados`); addConnection({ name, peer: p.peer, where: z ? z.name : "la plaza", at: hhmm(), counts });
+      } else if (Array.isArray(pr.w) && myPeer && pr.w.includes(myPeer) && !wants.has(p.peer) && !(old && old.asked)) {
+        toast(`${name} quiere conectar contigo. Toca a esa persona para aceptar.`, "social");
+      }
+    });
+    const ids = [...new Set(peers.map(p => p.by).filter(Boolean))];
+    if (user && ids.length) user.profiles(ids).then(ps => { ids.forEach(id => { if (ps[id]?.name) names.set(id, ps[id].name); }); peers.forEach(p => { if (p.by && names.get(p.by)) p.name = names.get(p.by); }); }).catch(() => {});
+    renderPanels();
+  }
+  // Personas reales en la misma plaza: solo cuando la demo corre como artifact de claude.ai, que da "user" y "room".
+  // En GitHub Pages o abierta como archivo, window.claude no existe y la plaza funciona sola con las personas de ejemplo.
+  (async () => {
+    try {
+      user = await window.claude?.use?.("user");
+      if (user) { const v = await user.me(); if (v?.color && /^#[0-9a-fA-F]{6}$/.test(v.color)) me.color = v.color; if (v?.name) me.name = v.name; }
+    } catch (e) {}
+    try {
+      room = await window.claude?.use?.("room");
+      if (!room) return;
+      room.onPeers(ch => absorb(ch.peers), () => { room = null; });
+      sendPresence();
+    } catch (e) { room = null; }
+  })();
+
+  // ---------- loop ----------
+  let last = now(), panelAt = 0;
+  function frame(t) {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (!keyMove(dt)) step(me, dt); bots.forEach(b => { botThink(b, t); step(b, dt); });
+    peers.forEach(p => {
+      const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = 3.2 * dt;
+      p.moving = d > 0; if (d > 0) { face(p, dx, dy); p.walk = (p.walk || 0) + Math.min(d, sp); p.idleAt = now(); }
+      if (d <= sp) { p.x = p.tx; p.y = p.ty; } else { p.x += dx / d * sp; p.y += dy / d * sp; }
+    });
+    ballStep(dt, t); starsStep(); rayuelaStep();
+    checkZone();
+    if (W) draw();
+    if (t - panelAt > 700) { panelAt = t; renderPanels(); }
+    requestAnimationFrame(frame);
+  }
+  resize(); renderPanels(); log("Plaza abierta. Toca el suelo para caminar.");
+  if (RED) { estadoRed(); setInterval(() => { if (!document.hidden) estadoRed(); }, 20000); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

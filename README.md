@@ -4,6 +4,8 @@
 
 **La plaza de la comunidad. Se prende cuando hay evento.**
 
+La red de contactos que se arma en los eventos reales de la comunidad, verificada en Stellar.
+
 [![CI](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml/badge.svg)](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml)
 [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-7D00FF)](https://stellar.expert/explorer/testnet/contract/CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7)
 [![Soroban](https://img.shields.io/badge/Soroban-SDK%2030-black)](https://developers.stellar.org/docs/build/smart-contracts/overview)

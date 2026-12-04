@@ -1,0 +1,46 @@
+# Compila el contrato, lo despliega en Stellar testnet, llama a cada función
+# y guarda el ID del contrato y los hashes en el repo (demo/testnet.json y
+# testnet/DESPLIEGUE.md). Después "Publicar demo" sube la demo con esos datos.
+name: Desplegar en testnet
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "contracts/**"
+      - "testnet/*.sh"
+      - "testnet/*.py"
+      - ".github/workflows/testnet.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testnet
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar y probar en testnet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add wasm32v1-none
+      - uses: stellar/stellar-cli@v30.0.1
+      - run: pip install pynacl
+      - name: Compilar
+        run: stellar contract build
+      - name: Desplegar y llamar
+        run: |
+          bash testnet/desplegar.sh
+          cat testnet/DESPLIEGUE.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar resultado en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo/testnet.json testnet/DESPLIEGUE.md
+          git commit -m "🚀 Registra el despliegue en testnet"
+          git pull --rebase origin main
+          git push origin HEAD:main

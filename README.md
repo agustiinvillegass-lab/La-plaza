@@ -1,8 +1,8 @@
 <div align="center">
 
-# Hallway
+# Touchgrass
 
-**La red de contactos que se arma en los eventos reales de la comunidad, verificada en Stellar.**
+**La plaza de la comunidad. Se prende cuando hay evento.**
 
 [![CI](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml/badge.svg)](https://github.com/agustiinvillegass-lab/La-plaza/actions/workflows/ci.yml)
 [![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-7D00FF)](https://stellar.expert/explorer/testnet/contract/CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7)
@@ -15,11 +15,11 @@
 
 ---
 
-> **English summary.** Hallway is a mobile-first pixel-art plaza for the Stellar Chile community. People sign in with a passkey (no seed phrase), check in at real events by scanning a rotating door QR, see who is there with them, and make mutual connections that are recorded on a Soroban contract. Their level grows with real attendance and real connections, not with clicks. The contract is live on Stellar testnet with a verifiable transaction for every function.
+> **English summary.** Touchgrass is a mobile-first pixel-art plaza for the Stellar Chile community. People sign in with a passkey (no seed phrase), check in at real events by scanning a rotating door QR, see who is there with them, and make mutual connections that are recorded on a Soroban contract. Their level grows with real attendance and real connections, not with clicks. The contract is live on Stellar testnet with a verifiable transaction for every function.
 
 ## El problema
 
-El *hallway track* es lo más valioso de cualquier conferencia: las conversaciones en el pasillo, entre charla y charla. En los eventos de Stellar Chile pasa lo mismo, y se pierde igual de rápido:
+*Touch grass* ("toca pasto") es lo que se le dice en internet a quien pasa demasiado tiempo en línea: sal, desconéctate y conoce gente en persona. Eso es justo lo que pasa en los eventos de Stellar Chile, y lo más valioso son las conversaciones entre charla y charla. Pero se pierde igual de rápido:
 
 - **Quien llega por primera vez no sabe con quién hablar.** No hay forma de ver quién está en la sala, en qué trabaja o qué busca.
 - **Las conexiones no quedan en ninguna parte.** Al día siguiente nadie recuerda a quién conoció ni cómo contactarlo.
@@ -28,11 +28,11 @@ El *hallway track* es lo más valioso de cualquier conferencia: las conversacion
 
 ## La solución
 
-Hallway convierte cada evento en una plaza que se puede recorrer desde el celular:
+Touchgrass convierte cada evento en una plaza que se puede recorrer desde el celular:
 
 | | |
 | --- | --- |
-| 🔑 **Entrada sin fricción** | Cuenta con passkey (huella o cara), sin frase semilla ni extensión. Las comisiones las paga Hallway. |
+| 🔑 **Entrada sin fricción** | Cuenta con passkey (huella o cara), sin frase semilla ni extensión. Las comisiones las paga Touchgrass. |
 | 🚪 **Check-in que no se puede falsificar** | En la puerta hay un QR firmado que cambia cada 30 segundos. Una foto reenviada por WhatsApp deja de servir enseguida. |
 | 👥 **Quién está aquí, ahora** | Ves a las personas que están en el evento y eligieron ser visibles, con en qué trabajan, qué buscan y qué ofrecen. |
 | 🤝 **Conexiones mutuas verificadas** | Una conexión existe solo si ambas personas la aceptan, y cuenta para el nivel solo si se hizo en un evento al que ambas fueron. |
@@ -43,7 +43,7 @@ Hallway convierte cada evento en una plaza que se puede recorrer desde el celula
 
 La asistencia, las conexiones y los niveles son la parte que tiene que ser creíble, así que viven en un contrato Soroban público y no en una base de datos que controla una sola persona:
 
-- **Verificable por cualquiera.** Organizadores, sponsors u otras apps pueden comprobar en el explorador que un evento tuvo 40 asistentes y 25 conexiones, sin tener que confiar en Hallway.
+- **Verificable por cualquiera.** Organizadores, sponsors u otras apps pueden comprobar en el explorador que un evento tuvo 40 asistentes y 25 conexiones, sin tener que confiar en Touchgrass.
 - **Portable.** El progreso pertenece a la cuenta de la persona. Otra app del ecosistema puede leerlo directamente desde el contrato.
 - **Barato y rápido.** Las comisiones de Stellar permiten que el proyecto pague cada check-in y cada conexión, y las smart accounts con passkey eliminan la frase semilla.
 
@@ -102,9 +102,9 @@ En la plaza también hay juegos locales (cancha con pelota, estrellas para junta
 ```mermaid
 sequenceDiagram
     actor P as Persona
-    participant A as App Hallway (celular)
+    participant A as App Touchgrass (celular)
     participant R as OpenZeppelin Relayer
-    participant C as Contrato Hallway (Soroban)
+    participant C as Contrato Touchgrass (Soroban)
     participant Q as Pantalla de la puerta
 
     P->>A: Crea cuenta con huella o cara (passkey)
@@ -119,7 +119,7 @@ sequenceDiagram
     R->>C: Conectados cuando ambos aceptan → SubioDeNivel
 ```
 
-1. **Cuenta con passkey.** Smart Account Kit con los contratos Smart Account de OpenZeppelin. Las comisiones las paga Hallway con el OpenZeppelin Relayer.
+1. **Cuenta con passkey.** Smart Account Kit con los contratos Smart Account de OpenZeppelin. Las comisiones las paga Touchgrass con el OpenZeppelin Relayer.
 2. **Perfil fuera de la cadena.** Nombre, en qué trabaja, qué busca y qué ofrece. Se puede cambiar o borrar.
 3. **QR de la puerta.** Al crear el evento, el organizador registra una llave de puerta (clave pública ed25519). La pantalla de la entrada firma `(evento, ventana de 30 s)` y lo muestra como QR. El contrato verifica la firma y que el QR tenga menos de unos 2 minutos.
 4. **Conexiones y niveles.** El contrato registra la conexión cuando ambos la piden, la cuenta para el nivel si ambos hicieron check-in en ese evento y emite `SubioDeNivel` cuando corresponde.
@@ -138,7 +138,7 @@ Solo cuentan las conexiones hechas en un evento al que ambas personas fueron, pa
 
 ## El contrato
 
-Contrato Soroban en `contracts/hallway`, desplegado en testnet:
+Contrato Soroban en `contracts/touchgrass`, desplegado en testnet:
 [`CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7`](https://stellar.expert/explorer/testnet/contract/CB66EPNM2O6EWJBUHLBRVCTQCBJFFAHD6KEFALO4HDYIA66YGAOI7AE7).
 Cada función que escribe tiene una transacción que se puede abrir en el explorador, listada en [`testnet/DESPLIEGUE.md`](testnet/DESPLIEGUE.md).
 
@@ -163,7 +163,7 @@ Eventos que emite: `EventoCreado`, `Llegada` (solo si es visible), `Conectados`,
 
 | Carpeta | Contenido |
 | --- | --- |
-| `contracts/hallway` | Contrato Soroban y sus 24 pruebas |
+| `contracts/touchgrass` | Contrato Soroban y sus 24 pruebas |
 | `demo/` | Portada (`index.html`), juego (`jugar/`), sistema de marca (`marca/`) y conexión a testnet (`js/red.js`) |
 | `testnet/` | Script de despliegue y [`DESPLIEGUE.md`](testnet/DESPLIEGUE.md), con el ID del contrato y un hash por función |
 | `assets/` | Arte: personajes pixel art por piezas, láminas y referencias |
@@ -215,13 +215,13 @@ Preferimos decir lo que falta antes que prometer de más:
 1. **Entrada con passkey**: Smart Account Kit y OpenZeppelin Relayer en lugar de la cuenta de prueba.
 2. **Pantalla de la puerta**: el organizador crea el evento, genera la llave y muestra el QR que cambia.
 3. **Perfil y networking**: busco / ofrezco, filtro "quién está aquí que ofrece X" y nivel leído del contrato.
-4. **Bot de Discord**: publica llegadas, conexiones y subidas de nivel, con los comandos `/hallway`, `/ofrece` y `/nivel`.
+4. **Bot de Discord**: publica llegadas, conexiones y subidas de nivel, con los comandos `/touchgrass`, `/ofrece` y `/nivel`.
 5. **Piloto** en un evento de Stellar Chile, con todos los hashes publicados.
 6. **Después**: multijugador en tiempo real, plazas para otros Chapters e importación de sellos de Stellar Passport si Tellus abre su contrato.
 
 ## Relación con Stellar Passport
 
-Hallway no reemplaza a Stellar Passport: lo complementa. Passport registra la asistencia a eventos del ecosistema; Hallway se enfoca en lo que pasa *dentro* del evento: quién está, a quién conociste y cómo crece tu participación. Si más adelante Tellus abre su contrato de sellos, Hallway podrá importarlos como aportes reconocidos.
+Touchgrass no reemplaza a Stellar Passport: lo complementa. Passport registra la asistencia a eventos del ecosistema; Touchgrass se enfoca en lo que pasa *dentro* del evento: quién está, a quién conociste y cómo crece tu participación. Si más adelante Tellus abre su contrato de sellos, Touchgrass podrá importarlos como aportes reconocidos.
 
 ## Créditos
 

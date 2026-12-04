@@ -14,14 +14,34 @@ networking verificados en la red, es el aporte de este proyecto.
 | Carpeta | Qué es |
 | --- | --- |
 | `contracts/hallway` | Contrato Soroban: eventos con QR de puerta, check-in con visibilidad, "juntos ahora", conexiones mutuas, progreso y niveles, aportes reconocidos, salas con requisito y mural |
-| `demo/` | Demo jugable en el navegador, pensada primero para celular (`index.html` + `sprites.js`). Las acciones en la red están simuladas |
+| `demo/` | Demo jugable, pensada primero para celular: portada (`index.html`), juego (`jugar/`) y sistema de marca (`marca/`). El evento demo escribe en el contrato real de testnet (`js/red.js`) |
+| `testnet/` | Script de despliegue y [`DESPLIEGUE.md`](testnet/DESPLIEGUE.md): ID del contrato y un hash por función |
 | `assets/` | Arte: personajes pixel art por piezas, láminas y referencias |
+
+## En Stellar testnet
+
+El contrato está desplegado en testnet y cada función que escribe tiene una
+transacción que se puede abrir en el explorador: ver
+[`testnet/DESPLIEGUE.md`](testnet/DESPLIEGUE.md). Lo genera
+`.github/workflows/testnet.yml`, que compila, despliega, crea un evento demo,
+hace check-in con la firma del QR, conecta personas, reconoce un aporte, crea
+una sala y pinta el mural. Se vuelve a correr en cada cambio del contrato o
+desde Actions → "Desplegar en testnet" → Run workflow (por ejemplo, después de
+un reinicio de testnet).
+
+En la demo, el evento "Taller IA + Raven" es el evento demo del contrato. El
+check-in, las conexiones, el cambio de visibilidad y el mural mandan
+transacciones reales a testnet; el panel "En la red" muestra el enlace de cada
+una y los conteos leídos del contrato. La cuenta es de prueba: se crea en el
+navegador y la financia Friendbot. La llave de la puerta del evento demo es
+pública a propósito, solo en testnet, para que cualquiera pruebe el check-in.
 
 ## Jugar la demo
 
 - **En línea:** https://agustiinvillegass-lab.github.io/La-plaza/ (GitHub Pages).
-- **En tu computador:** abre `demo/index.html` en el navegador. No necesita
-  instalar nada.
+- **En tu computador:** sirve la carpeta `demo/` con cualquier servidor
+  estático (la conexión a testnet lee `testnet.json` y no funciona abriendo el
+  archivo directo).
 
 Cómo se juega:
 
@@ -109,9 +129,10 @@ por evento y por nivel, mural y firmas.
 
 ## Lo que no está verificado
 
-- **No se ha compilado esta versión.** El equipo donde se escribió no tiene
-  Rust. La CI la compila y corre las pruebas en el primer push.
-- **Passkeys y relayer.** Todavía no están conectados; la demo los simula.
+- **Passkeys y relayer.** Todavía no están conectados: la demo usa una cuenta
+  de prueba en el navegador, financiada por Friendbot. Llegan en el entregable 2.
+- **Costo con muchos asistentes.** `juntos_ahora` y `contar` recorren la lista
+  del evento (hasta 300). Falta medirlo en testnet con un evento lleno.
 - **La pantalla de la puerta** guarda una clave privada. Si alguien la copia
   puede generar QR válidos para ese evento hasta que termine. Mitigación:
   una llave nueva por evento y que viva solo en el equipo del organizador.
@@ -128,7 +149,6 @@ por evento y por nivel, mural y firmas.
 
 ## Próximos pasos
 
-1. Revisar que la CI compile el contrato y desplegarlo en testnet.
-2. Pantalla de puerta para organizadores (genera la llave y muestra el QR).
-3. Conectar la demo al contrato con Smart Account Kit y el relayer.
-4. Guardar perfiles fuera de la cadena (busco / ofrezco) con opción de borrar.
+1. Pantalla de puerta para organizadores (genera la llave y muestra el QR).
+2. Cambiar la cuenta de prueba por Smart Account Kit (passkey) y el relayer.
+3. Guardar perfiles fuera de la cadena (busco / ofrezco) con opción de borrar.

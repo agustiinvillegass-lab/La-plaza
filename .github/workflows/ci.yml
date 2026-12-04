@@ -1,0 +1,20 @@
+# Pruebas y compilación en cada cambio.
+name: La Plaza
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    name: Pruebas y compilación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add wasm32v1-none
+      - uses: stellar/stellar-cli@v28.1.0
+      - name: Pruebas
+        run: cargo test
+      - name: Compilar para la red
+        run: stellar contract build

@@ -56,7 +56,7 @@ Touchgrass es una feria de proyectos en una plaza que se recorre desde el celula
 
 Cada opinión y cada voto los firma una persona real con su cuenta, una sola vez. Por eso:
 
-- **Cada apoyo queda firmado y se puede auditar.** Cada opinión viene de otra cuenta, una vez por puesto, y queda en la red. Las cuentas falsas son un riesgo declarado: ver *Límites*.
+- **Cada apoyo queda firmado y se puede auditar.** Cada opinión viene de otra cuenta, una vez por puesto, y queda en la red. Las cuentas falsas son un riesgo declarado: ver [Privacidad y límites conocidos](#privacidad-y-límites-conocidos).
 - **Nadie puede retocar una votación.** Un voto por cuenta y por feria, dentro del horario.
 - **Cualquiera puede comprobarlo sin confiar en Touchgrass**, incluido quien evalúa una postulación. Hoy la participación activa se acredita con "créeme, yo fui".
 
@@ -183,7 +183,7 @@ stellar contract build     # compila el contrato a Wasm
 Preferimos decir lo que falta antes que prometer de más:
 
 - **Lo que se firma es público.** Las opiniones y los votos quedan en la red asociados a una cuenta. Quien abre un puesto o opina lo hace sabiendo que queda registrado.
-- **Cuentas falsas.** Crear cuentas es fácil. Por eso la reputación no sube por opinar, sino cuando el builder marca la opinión como útil, y la votación es para quienes están en la noche de feria. Se documentará en un modelo de amenazas, junto con la colusión entre builders y el spam.
+- **Cuentas falsas.** Crear cuentas es fácil, y hoy `votar` acepta cualquier cuenta dentro del horario. La reputación no sube por opinar, sino cuando el builder marca la opinión como útil. Lo que sigue: que solo vote quien hizo check-in con el QR de la sala, y un tope de opiniones útiles por cuenta para frenar la colusión. Todo irá en un modelo de amenazas.
 - **Costo con muchas opiniones.** Falta medir en testnet la lectura de un puesto con muchas opiniones; si pasa los límites de Soroban, se paginan.
 - **Multijugador.** En la demo pública cada persona ve personajes de ejemplo. Ver moverse a otras personas en tiempo real requiere un servidor de presencia, fuera del alcance actual.
 - **Juegos de la plaza.** Viven en el navegador de cada persona; no se comparten ni van a la red.

@@ -20,17 +20,24 @@
 .medida-svh{position:absolute;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden}
 /* Sin JavaScript: un cuadro fijo armado con las mismas imágenes */
 html:not(.js) .lienzo{background:
-  url("../img/escenario/ciudad-luces.png") repeat-x 0 100%/640px 48px,
-  url("../img/escenario/cordillera-cercana.png") repeat-x 120px calc(100% - 34px)/640px 80px,
-  url("../img/escenario/cordillera-lejana.png") repeat-x 0 calc(100% - 52px)/640px 128px,
+  url("../img/escenario/arboleda.png") repeat-x 0 100%/640px 128px,
+  url("../img/escenario/edificios.png") repeat-x 40px calc(100% - 54px)/640px 160px,
+  url("../img/escenario/cordillera-cercana.png") repeat-x 120px calc(100% - 148px)/640px 80px,
+  url("../img/escenario/cordillera-lejana.png") repeat-x 0 calc(100% - 156px)/640px 128px,
   var(--fondo);image-rendering:pixelated}
 html:not(.js) .lienzo canvas{display:none}
 
-.escena{position:relative;z-index:1;min-height:150vh;display:grid;align-items:center;padding:var(--s-8) 0}
+.escena{position:relative;z-index:1;min-height:150vh;display:grid;align-items:start;padding:var(--s-8) 0}
+/* El cartel se queda fijo arriba mientras dura su escena (celular y tableta: arriba; escritorio: arriba a la izquierda).
+   Así la acción de la plaza queda libre en la mitad de abajo o al lado. Con JavaScript solo se muestra
+   cuando la cámara ya llegó a la escena (clase .en, que pone portada.js); sin JavaScript se lee siempre. */
+.escena:not(.entrada)>.contenedor{position:sticky;top:calc(58px + var(--s-3))}
+.js .escena:not(.entrada) .cartel[data-entra]{opacity:0;transform:translateY(14px);pointer-events:none}
+.js .escena.en .cartel[data-entra]{opacity:1;transform:none;pointer-events:auto}
 
 /* ---------- Escena 1: entrada ---------- */
 .entrada{min-height:100vh;min-height:100svh;align-items:start;padding:0}
-.entrada__texto{display:grid;justify-items:center;text-align:center;gap:var(--s-4);padding-top:calc(58px + clamp(20px,7vh,88px))}
+.entrada__texto{display:grid;justify-items:center;text-align:center;gap:var(--s-4);padding-top:calc(58px + clamp(14px,5vh,88px))}
 .titulo{font-size:var(--t-3xl);line-height:1;text-shadow:var(--sombra-d) var(--sombra-d) 0 var(--tinta)}
 .lema{max-width:30ch;font-size:var(--t-m);color:var(--texto)}
 .entrada__accion{margin-top:var(--s-2)}
@@ -65,7 +72,23 @@ html:not(.js) .lienzo canvas{display:none}
 .cierre{min-height:100vh}
 .cartel--cierre{justify-items:center;text-align:center;margin-inline:auto;max-width:420px}
 .cartel--cierre h2{font-size:var(--t-2xl)}
+.cierre__dicho{font-size:var(--t-s);color:var(--texto-2)}
+@media (min-width:600px){.cartel--cierre{margin-inline:0}}
 @media (min-width:900px){.cartel{padding:var(--s-6) var(--s-5)}}
+@media (min-width:1100px){.escena:not(.entrada)>.contenedor{top:96px}}
+
+/* ---------- Por qué una feria: los problemas, en texto plano sobre fondo opaco (fuera de las escenas del lienzo) ---------- */
+.porque{position:relative;z-index:1;background:var(--fondo);border-top:2px solid var(--tinta);box-shadow:0 -2px 0 var(--borde);padding:var(--s-8) 0}
+.porque .contenedor{display:grid;gap:var(--s-5)}
+.porque h2{font-size:var(--t-xl)}
+.porque h3{font-size:var(--t-m)}
+.porque__lista{display:grid;gap:var(--s-3);margin:0;padding:0;list-style:none;counter-reset:problema}
+.porque__lista li{counter-increment:problema;display:grid;gap:var(--s-2);background:var(--panel);border:2px solid var(--tinta);box-shadow:inset 0 0 0 2px var(--borde);padding:var(--s-4)}
+.porque__lista h3::before{content:counter(problema) " · ";color:var(--farol)}
+.porque__lista p,.porque__red p{max-width:60ch}
+.porque__red{display:grid;gap:var(--s-2)}
+.porque__enlaces{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+@media (min-width:900px){.porque__lista{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- Pie ---------- */
 .pie{position:relative;z-index:1;background:var(--fondo);border-top:2px solid var(--tinta);box-shadow:0 -2px 0 var(--borde);padding:var(--s-6) 0;font-size:var(--t-s);color:var(--texto-2)}
@@ -75,4 +98,5 @@ html:not(.js) .lienzo canvas{display:none}
 /* ---------- Movimiento reducido: la misma historia en cuadros quietos ---------- */
 @media (prefers-reduced-motion:reduce){
   .escena{min-height:100vh}
+  .js .escena:not(.entrada) .cartel[data-entra]{transform:none}
 }

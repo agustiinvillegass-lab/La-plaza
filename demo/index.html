@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{nombre} · La plaza de la comunidad</title>
-<meta name="description" content="Touchgrass es una plaza en pixel art para la comunidad de Stellar Chile. Entras con tu huella, escaneas el QR de la puerta en un evento, ves quién está y conectas. Demo de un proyecto independiente.">
+<title>{nombre} · La feria de proyectos de la comunidad</title>
+<meta name="description" content="Touchgrass es una feria de proyectos en una plaza de pixel art. Cada builder tiene un puesto con su idea o su demo, la gente prueba y deja su opinión firmada, y una vez a la semana hay noche de feria con votación. Demo de un proyecto independiente en Stellar testnet.">
 <link rel="icon" href="img/marca/favicon.png">
 <link rel="preload" href="fuentes/pixelify-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,15 +24,17 @@
 </header>
 
 <main id="contenido" class="historia">
-  <!-- La plaza: un solo lienzo fijo detrás de toda la historia. Es decorativo: todo lo que dice está en el texto. -->
+  <!-- La plaza: un solo lienzo fijo detrás de toda la historia. Es decorativo: todo lo que dice está en el texto.
+       Las 7 escenas con data-escena van en este orden porque js/portada.js mueve la cámara por índice: no agregar ni quitar escenas.
+       El lema de la portada no usa data-marca a propósito: config.js lo pisaría con el lema del juego. -->
   <div class="lienzo" aria-hidden="true"><canvas id="plaza"></canvas><i class="medida-svh"></i></div>
 
   <section class="escena entrada" id="entrada" data-escena="entrada" aria-labelledby="titulo">
     <div class="contenedor entrada__texto">
       <h1 id="titulo" class="titulo"><span data-marca="nombre">Touchgrass</span></h1>
-      <p class="lema" data-marca="lema" style="--d:1350ms">La plaza de la comunidad. Se prende cuando hay evento.</p>
+      <p class="lema" style="--d:1350ms">La feria de proyectos de la comunidad. Muestra lo que construyes y recibe opiniones firmadas.</p>
       <p class="entrada__accion" style="--d:1500ms"><a class="btn btn--principal btn--grande" href="jugar/index.html">Entrar a la plaza</a></p>
-      <p class="entrada__nota" style="--d:1650ms"><span class="etq etq--demo">Demo</span> <span>Personas y eventos de ejemplo.</span></p>
+      <p class="entrada__nota" style="--d:1650ms"><span class="etq etq--demo">Demo</span> <span>Proyectos y personas de ejemplo.</span></p>
     </div>
     <p class="baja" style="--d:2300ms"><a href="#llegas">Baja y mira cómo funciona <span class="baja__flecha" aria-hidden="true"></span></a></p>
   </section>
@@ -40,59 +42,80 @@
   <section class="escena" id="llegas" data-escena="llegas" aria-labelledby="t-llegas">
     <div class="contenedor"><div class="cartel" data-entra>
       <p class="rotulo">Paso 1</p>
-      <h2 id="t-llegas">Llegas</h2>
-      <p>Llegas a un evento. La plaza ya está prendida.</p>
+      <h2 id="t-llegas">Abres tu puesto</h2>
+      <p>Tu idea o tu demo, en el estado en que esté. Puedes abrirlo el primer día, antes de escribir código.</p>
     </div></div>
   </section>
 
   <section class="escena" id="escaneas" data-escena="escaneas" aria-labelledby="t-escaneas">
     <div class="contenedor"><div class="cartel" data-entra>
       <p class="rotulo">Paso 2</p>
-      <h2 id="t-escaneas">Escaneas</h2>
-      <p>Escanea el QR de la puerta. Con tu huella, sin claves.</p>
-      <p class="dato"><span class="num">30 s</span> <span>El QR cambia cada 30 s.</span></p>
+      <h2 id="t-escaneas">Entras con tu cuenta</h2>
+      <p>Con tu huella, sin claves. Lo que opines o votes queda firmado por ti.</p>
+      <p class="dato"><span class="num">1</span> <span>Una opinión por persona. Nadie puede inventarse apoyos.</span></p>
     </div></div>
   </section>
 
   <section class="escena" id="ves" data-escena="ves" aria-labelledby="t-ves">
     <div class="contenedor"><div class="cartel" data-entra>
       <p class="rotulo">Paso 3</p>
-      <h2 id="t-ves">Ves quién está</h2>
-      <p>Mira quién vino y en qué anda.</p>
+      <h2 id="t-ves">Recorres los puestos</h2>
+      <p>Mira qué se está construyendo, prueba las demos y fíjate quién busca equipo.</p>
     </div></div>
   </section>
 
   <section class="escena" id="conectas" data-escena="conectas" aria-labelledby="t-conectas">
     <div class="contenedor"><div class="cartel" data-entra>
       <p class="rotulo">Paso 4</p>
-      <h2 id="t-conectas">Conectas</h2>
-      <p>Se saludan, los dos aceptan y quedan conectados.</p>
+      <h2 id="t-conectas">Dejas tu opinión</h2>
+      <p>Queda pegada al proyecto, con quién y cuándo. Ya no se pierde en un pasillo.</p>
     </div></div>
   </section>
 
   <section class="escena" id="subes" data-escena="subes" aria-labelledby="t-subes">
     <div class="contenedor"><div class="cartel" data-entra>
       <p class="rotulo">Paso 5</p>
-      <h2 id="t-subes">Subes de nivel</h2>
-      <p>Mientras más participas, más plaza tienes.</p>
-      <ol class="niveles" aria-label="Los 5 niveles">
-        <li>Recién llegado</li><li>Visitante</li><li>Vecino</li><li>Constructor</li><li>Referente</li>
-      </ol>
+      <h2 id="t-subes">Subes por ayudar</h2>
+      <p>Cuando el builder marca tu opinión como útil, subes de nivel. No por publicar ni por asistir.</p>
+      <p class="dato"><span class="num">+1</span> <span>La reputación la gana el que ayuda.</span></p>
     </div></div>
   </section>
 
   <section class="escena cierre" id="cierre" data-escena="cierre" aria-labelledby="t-cierre">
     <div class="contenedor"><div class="cartel cartel--cierre" data-entra>
-      <h2 id="t-cierre">La plaza está prendida.</h2>
+      <h2 id="t-cierre">Noche de feria.</h2>
+      <p>Una vez a la semana la plaza se prende a una hora fija. Tres proyectos suben al escenario y todos votan.</p>
       <p><a class="btn btn--principal btn--grande" href="jugar/index.html">Entrar a la plaza</a></p>
-      <p class="entrada__nota"><span class="etq etq--demo">Demo</span> <span>Personas y eventos de ejemplo.</span></p>
+      <p class="entrada__nota"><span class="etq etq--demo">Demo</span> <span>Proyectos y personas de ejemplo.</span></p>
+      <p class="cierre__dicho">"Touch grass": salir de la pantalla y mostrar lo que haces.</p>
     </div></div>
+  </section>
+
+  <section class="porque" id="porque" aria-labelledby="t-porque">
+    <div class="contenedor">
+      <h2 id="t-porque">Por qué una feria</h2>
+      <ol class="porque__lista">
+        <li><h3>Se construye a ciegas</h3><p>Semanas en una idea sin saber si sirve. Aquí la pones en tu puesto el primer día y recibes opiniones antes de escribir código.</p></li>
+        <li><h3>El feedback se pierde</h3><p>Se da en un pasillo o un chat y al día siguiente nadie lo recuerda. Aquí queda pegado al proyecto y marcas qué hiciste con él.</p></li>
+        <li><h3>La participación no se puede demostrar</h3><p>Hoy se acredita con la palabra de alguien que estuvo ahí. Aquí el historial existe: cuántas veces mostraste, cuántas personas opinaron, qué cambiaste.</p></li>
+        <li><h3>Dar buen feedback no tiene premio</h3><p>Aquí subes de nivel cuando tu opinión le sirvió a alguien.</p></li>
+        <li><h3>El que llega no sabe por dónde entrar</h3><p>La plaza muestra todo lo que se está construyendo. Opinar en un puesto es la forma natural de empezar a conversar.</p></li>
+      </ol>
+      <div class="porque__red">
+        <h3>Dónde entra la red</h3>
+        <p>Cada opinión y cada voto los firma una persona real con su cuenta, una sola vez. Nadie puede retocar una votación, y cualquiera puede comprobarlo sin confiar en Touchgrass.</p>
+        <p class="suave">No es un verificador de personas: cada uno muestra lo suyo porque quiere. No reparte premios ni dinero.</p>
+      </div>
+      <p class="porque__enlaces"><a class="btn btn--principal" href="jugar/index.html">Entrar a la plaza</a> <a class="btn btn--fantasma" href="https://github.com/agustiinvillegass-lab/Touchgrass">Ver el código</a></p>
+    </div>
   </section>
 </main>
 
 <footer class="pie">
   <div class="contenedor">
-    <p data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
+    <p>Una feria de proyectos para comunidades que construyen · proyecto independiente</p>
+    <p class="suave" data-marca="red">Funciona sobre la red Stellar (testnet)</p>
+    <p><a href="https://github.com/agustiinvillegass-lab/Touchgrass">Código en GitHub</a></p>
     <p><a href="marca/index.html">Sistema de marca</a></p>
   </div>
 </footer>

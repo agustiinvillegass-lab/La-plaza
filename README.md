@@ -56,7 +56,7 @@ Touchgrass es una feria de proyectos en una plaza que se recorre desde el celula
 
 Cada opinión y cada voto los firma una persona real con su cuenta, una sola vez. Por eso:
 
-- **El builder no puede inventarse apoyos.** Cada opinión viene de otra cuenta y queda en la red.
+- **Cada apoyo queda firmado y se puede auditar.** Cada opinión viene de otra cuenta, una vez por puesto, y queda en la red. Las cuentas falsas son un riesgo declarado: ver *Límites*.
 - **Nadie puede retocar una votación.** Un voto por cuenta y por feria, dentro del horario.
 - **Cualquiera puede comprobarlo sin confiar en Touchgrass**, incluido quien evalúa una postulación. Hoy la participación activa se acredita con "créeme, yo fui".
 

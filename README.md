@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/marca/banner-readme.png" alt="Touchgrass: la feria de proyectos de la comunidad" width="100%">
+
 # Touchgrass
 
 **La feria de proyectos de la comunidad.**

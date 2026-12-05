@@ -64,6 +64,33 @@ for p in ana beto diego; do
   i=$((i + 1))
 done
 
+# Feria de proyectos: tres puestos, avances, opiniones firmadas, una marcada
+# útil y una noche de feria que dura 90 días (como el evento demo) con votos.
+puesto() { # $1 = builder, $2 = nombre, $3 = idea, $4 = etapa, $5 = busca equipo
+  llamar "abrir_puesto_$1" "$1" abrir_puesto --builder "$(dir "$1")" --nombre "$2" --idea "$3" --etapa "$4" --busca_equipo "$5"
+}
+puesto ana "Vuelto" "Cobro con QR en ferias libres: el casero recibe USDC en Stellar y el vuelto queda en tu billetera, sin efectivo." 2 true
+P_ANA=$(tr -d '"' < /tmp/out)
+puesto beto "Boleta Abierta" "Rendición de fondos de juntas de vecinos: cada gasto queda con su boleta y su hash en Stellar para que cualquiera lo revise." 1 false
+P_BETO=$(tr -d '"' < /tmp/out)
+puesto carla "Remesa Andina" "Remesas Chile-Perú-Bolivia con anchors locales y retiro en efectivo vía SEP-24, para quien manda plata a la familia." 3 true
+P_CARLA=$(tr -d '"' < /tmp/out)
+llamar mostrar_avance ana mostrar_avance --builder "$(dir ana)" --puesto "$P_ANA" --nota "Primer cobro real en la feria de Ñuñoa: 12 ventas en una mañana."
+llamar opinar diego opinar --persona "$(dir diego)" --puesto "$P_ANA" --texto "En la feria la señal se cae seguido: sirve un modo sin conexión que firme y mande después."
+llamar opinar_2 carla opinar --persona "$(dir carla)" --puesto "$P_ANA" --texto "Muestra el monto en pesos además de USDC, el casero piensa en CLP."
+llamar opinar_3 ana opinar --persona "$(dir ana)" --puesto "$P_BETO" --texto "Las juntas no tienen wallet: partan con un tesorero que firma y el resto solo mira."
+llamar opinar_4 diego opinar --persona "$(dir diego)" --puesto "$P_CARLA" --texto "Hablen con casas de cambio de Arica, ahí está el flujo real de remesas."
+llamar marcar_util ana marcar_util --builder "$(dir ana)" --puesto "$P_ANA" --opinion 0 --que_hice "Agregué cola offline: el cobro se firma en el celular y se envía cuando vuelve la señal."
+llamar crear_feria organizador crear_feria --organizador "$(dir organizador)" \
+  --puestos "[$P_ANA,$P_BETO,$P_CARLA]" --inicio $((AHORA - 300)) --fin $((AHORA + 90 * 86400))
+FERIA=$(tr -d '"' < /tmp/out)
+llamar votar diego votar --persona "$(dir diego)" --feria "$FERIA" --puesto "$P_ANA"
+llamar votar_2 beto votar --persona "$(dir beto)" --feria "$FERIA" --puesto "$P_ANA"
+llamar votar_3 carla votar --persona "$(dir carla)" --feria "$FERIA" --puesto "$P_BETO"
+RESULTADOS=$(leer resultados --feria "$FERIA")
+REPUTACION_DIEGO=$(leer reputacion --persona "$(dir diego)")
+echo "feria $FERIA resultados $RESULTADOS | reputacion diego $REPUTACION_DIEGO"
+
 JUNTOS=$(leer juntos_ahora --evento "$EVENTO")
 CONTAR=$(leer contar --evento "$EVENTO")
 NIVEL_ANA=$(leer nivel --persona "$(dir ana)")
@@ -71,6 +98,7 @@ echo "juntos_ahora $JUNTOS | contar $CONTAR | nivel ana $NIVEL_ANA"
 
 # Salidas: JSON para la demo y tabla para quien revise.
 export CONTRATO EVENTO SALA SEMILLA NOMBRE_EVENTO JUNTOS CONTAR NIVEL_ANA
+export P_ANA P_BETO P_CARLA FERIA RESULTADOS REPUTACION_DIEGO
 export PERSONAS HASHES
 PERSONAS=$(for p in organizador ana beto carla diego; do echo "$p=$(dir $p)"; done)
 HASHES=$(for k in "${!HASH[@]}"; do echo "$k=${HASH[$k]}"; done)
@@ -86,6 +114,8 @@ datos = {
     "evento": int(e["EVENTO"]),
     "nombre_evento": e["NOMBRE_EVENTO"],
     "sala": int(e["SALA"]),
+    "puestos": {"ana": int(e["P_ANA"]), "beto": int(e["P_BETO"]), "carla": int(e["P_CARLA"])},
+    "feria": int(e["FERIA"]),
     "_puerta_demo": "Solo para la demo en testnet: la llave de la puerta del evento demo es pública a propósito para que cualquiera pruebe el check-in. En un evento real vive solo en la pantalla de la entrada.",
     "puerta_semilla": e["SEMILLA"],
     "desplegado": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -107,6 +137,9 @@ Cada fila es una transacción real que se puede abrir en el explorador.
 - `juntos_ahora({datos['evento']})` = `{e['JUNTOS']}`
 - `contar({datos['evento']})` = `{e['CONTAR']}` (visibles, en privado)
 - `nivel(ana)` = `{e['NIVEL_ANA']}`
+- Puestos: ana {datos['puestos']['ana']}, beto {datos['puestos']['beto']}, carla {datos['puestos']['carla']} · noche de feria: {datos['feria']}
+- `resultados({datos['feria']})` = `{e['RESULTADOS']}` (votos en el orden de los puestos)
+- `reputacion(diego)` = `{e['REPUTACION_DIEGO']}`
 
 | Llamada | Transacción |
 |---|---|

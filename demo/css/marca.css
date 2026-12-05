@@ -20,6 +20,8 @@
   --piedra-1:#232a45; --piedra-2:#2f3860; --piedra-3:#3d4878; --piedra-4:#56639a;
   --calido-1:#ffe9a8; --calido-2:#e09f3e; --calido-3:#8a5a3c;
   --pasto-1:#1f4a44; --pasto-2:#2c6b57; --pasto-3:#47916a;
+  --piedra-medio:#364069; --pasto-medio:#3a7d60; --seto:#173a36;
+  --agua-1:#2b5d8a; --agua-2:#4f93c4; --madera:#b07a4f; --gravilla:#4a4f6a;
   /* Zonas: solo en el mapa y en la etiqueta de la zona */
   --zona-taller:#5aa9ff; --zona-hackathon:#8b6cf0; --zona-mural:#e8a33d; --zona-sala:#e0567a; --zona-cancha:#4caf6e;
 

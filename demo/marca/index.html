@@ -58,7 +58,7 @@
         <span class="farol apagado"><img src="../img/marca/farol.png" alt="Farol apagado: aquí no pasa nada todavía"></span>
         <span class="farol" style="--n:3"><img src="../img/marca/farol.png" alt=""></span>
       </div>
-      <p class="suave" data-entra data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
+      <p class="suave" data-entra data-marca="origen">Para comunidades que se juntan en persona · proyecto independiente</p>
     </div>
   </section>
 
@@ -110,7 +110,7 @@
       </div>
 
       <div class="grupo"><h3>Zonas (su color aparece solo en el mapa y en esta etiqueta)</h3>
-        <div class="fila" style="gap:var(--s-5)"><span class="zona" data-zona="taller">Taller</span><span class="zona" data-zona="hackathon">Hackathon</span><span class="zona" data-zona="mural">Mural del Chapter</span><span class="zona" data-zona="sala">Sala builders</span><span class="zona" data-zona="cancha">Cancha</span></div>
+        <div class="fila" style="gap:var(--s-5)"><span class="zona" data-zona="taller">Escenario</span><span class="zona" data-zona="hackathon">Hackathon</span><span class="zona" data-zona="mural">Mural de la comunidad</span><span class="zona" data-zona="sala">Sala de reuniones</span><span class="zona" data-zona="cancha">Cancha</span></div>
       </div>
 
       <div class="rejilla" style="--min:300px" data-escalera>
@@ -144,7 +144,7 @@
       <div class="grupo"><h3>Avisos: entran con un rebote corto</h3>
         <div class="rejilla" style="--min:280px">
           <div class="aviso aviso--social" id="aviso-demo"><img class="senal" src="../img/senales/conectado.png" alt=""><span><b>Conectaste con Diego.</b> Cuenta para tu nivel porque se conocieron en el evento.</span></div>
-          <div class="aviso aviso--vivo"><span><b>El Taller empezó.</b> Acércate a la puerta y escanea el QR.</span></div>
+          <div class="aviso aviso--vivo"><span><b>El evento empezó.</b> Acércate a la puerta y escanea el QR.</span></div>
           <div class="aviso aviso--error"><span><b>Ese QR ya venció.</b> Cambia cada 30 segundos: escanea el que está ahora en la pantalla.</span></div>
         </div>
         <div><button class="btn" type="button" id="repite-aviso">Repetir el rebote</button></div>
@@ -216,7 +216,7 @@
       <div class="si-no"><div>Entra con tu huella</div><div class="no">Conecta tu wallet</div><div>Escanea el QR de la puerta</div><div class="no">Firma la transacción de check-in</div><div>Se apagó un farol. Prueba de nuevo.</div><div class="no">Error 500: fallo inesperado</div></div>
       <ul class="pila intro" style="padding-left:1.2em;max-width:70ch">
         <li>Hoy las acciones en la red están simuladas y las personas de ejemplo son ficticias. Se dice con la etiqueta <span class="etq etq--demo">Demo</span> y con <span class="etq etq--demo">Ejemplo</span> en cada persona.</li>
-        <li><span data-marca="nombre">Touchgrass</span> es un proyecto independiente de la comunidad. No es un producto oficial de Stellar ni de la Stellar Development Foundation, y no usa ni redibuja logos ajenos.</li>
+        <li><span data-marca="nombre">Touchgrass</span> es un proyecto independiente. No usa ni redibuja logos ajenos, y solo nombra la red sobre la que funciona donde explica cómo funciona.</li>
         <li>No se muestran cifras de usuarios, eventos ni alianzas que no existan. Los números del sitio son reglas del juego.</li>
       </ul>
     </div>
@@ -230,8 +230,8 @@
   var grupos = [
     ["Base", [["--fondo", "Fondo"], ["--panel", "Panel"], ["--borde", "Borde"], ["--tinta", "Tinta: contornos y sombras"], ["--texto", "Texto"], ["--texto-2", "Texto secundario"]]],
     ["Significados", [["--farol", "Farol: la acción principal"], ["--vivo", "En vivo"], ["--coral", "Coral: todo lo social"], ["--aviso", "Aviso y error"]]],
-    ["Escenario", [["--piedra-1", "Piedra 1"], ["--piedra-2", "Piedra 2"], ["--piedra-3", "Piedra 3"], ["--piedra-4", "Piedra 4"], ["--calido-1", "Luz"], ["--calido-2", "Ámbar"], ["--calido-3", "Cobre"], ["--pasto-1", "Pasto 1"], ["--pasto-2", "Pasto 2"], ["--pasto-3", "Pasto 3"]]],
-    ["Zonas", [["--zona-taller", "Taller"], ["--zona-hackathon", "Hackathon"], ["--zona-mural", "Mural"], ["--zona-sala", "Sala builders"], ["--zona-cancha", "Cancha"]]]
+    ["Escenario", [["--piedra-1", "Piedra 1"], ["--piedra-2", "Piedra 2"], ["--piedra-3", "Piedra 3"], ["--piedra-4", "Piedra 4"], ["--calido-1", "Luz"], ["--calido-2", "Ámbar"], ["--calido-3", "Cobre"], ["--pasto-1", "Pasto 1"], ["--pasto-2", "Pasto 2"], ["--pasto-3", "Pasto 3"], ["--piedra-medio", "Piedra intermedia"], ["--pasto-medio", "Pasto intermedio"], ["--seto", "Seto"], ["--agua-1", "Agua 1"], ["--agua-2", "Agua 2"], ["--madera", "Madera clara"], ["--gravilla", "Gravilla"]]],
+    ["Zonas", [["--zona-taller", "Escenario"], ["--zona-hackathon", "Hackathon"], ["--zona-mural", "Mural"], ["--zona-sala", "Sala de reuniones"], ["--zona-cancha", "Cancha"]]]
   ];
   var cont = document.getElementById("paleta");
   grupos.forEach(function (g) {

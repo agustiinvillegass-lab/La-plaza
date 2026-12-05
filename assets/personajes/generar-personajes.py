@@ -14,9 +14,9 @@ POSES=[('quieto',{}),('camina-1',dict(lf=(2,0),lb=(-1,1),ab=1,af=-1)),('camina-2
        ('camina-3',dict(lf=(-1,1),lb=(2,0),ab=-1,af=1)),('camina-4',dict(dy=-1,lf=(0,2))),
        ('saluda-1',dict(wave=0)),('saluda-2',dict(wave=1)),('sentado',dict(sit=True,dy=7))]
 VIEWS=['frente','espalda']
-TOPS={'polera-btc':('f08a2e','corta'),'polera-xlm':('eef0f7','corta'),
+TOPS={'polera-btc':('f08a2e','corta'),'polera-tg':('47916a','corta'),
       'poleron':('2bb3a3','larga'),'chaqueta':('e0567a','larga'),'camisa':('5aa9ff','larga'),'chaleco':('e8a33d','larga')}
-PRINTS={'btc':('BTC','eef0f7'),'xlm':('XLM','1d2236')}
+PRINTS={'btc':('BTC','eef0f7'),'tg':('','ffe9a8')}
 BOTTOMS={'jeans':('41609e','eef0f7'),'negro':('2b3050','8a5a3c'),'short':('a8845c','ff8e72'),'falda':('7a4fb0','eef0f7')}
 ACCS=['gorro','lentes','mochila','audifonos']
 HAIRS=['corto','melena','largo','afro','tomate','rapado']
@@ -100,7 +100,7 @@ def L_bottom(view,bt,p,kind):
     return im
 
 def L_top(view,bt,p,kind):
-    col,sl=TOPS[kind]; c=tone(col,.30 if kind=='polera-xlm' else .36); im,d=new(); g=geo(bt,p,view); dy=g['dy']; tx0,tx1=g['tx0'],g['tx1']
+    col,sl=TOPS[kind]; c=tone(col,.30 if kind=='polera-tg' else .36); im,d=new(); g=geo(bt,p,view); dy=g['dy']; tx0,tx1=g['tx0'],g['tx1']
     def sleeve(box,dark,rim=False):
         x0,y0,x1,y1=box
         if sl=='corta': y1=min(y1,y0+5)
@@ -141,6 +141,11 @@ def L_print(view,p,kind,side='der'):
     im,d=new()
     if view!='frente': return im
     txt,col=PRINTS[kind]; dy=p.get('dy',0); x=11 if side=='der' else 10
+    if kind=='tg':   # brizna de pasto: tres hojas sobre una línea de suelo
+        ox=x+2; hoja=H(col); suelo=H('eef0f7')
+        for px,py in [(1,2),(1,3),(1,4),(0,1),(3,0),(3,1),(3,2),(3,3),(3,4),(4,-1),(5,3),(5,4),(6,2)]: im.putpixel((ox+px,33+dy+py),hoja)
+        for px in range(0,7): im.putpixel((ox+px,38+dy),suelo)
+        return im
     for ch in txt:
         for i,b in enumerate(FONT[ch]):
             if b=='1': im.putpixel((x+i%3,33+dy+i//3),H(col))
@@ -248,7 +253,7 @@ def sheet(fn):
     return up(im)
 
 EJEMPLOS={
- 'camila':dict(cuerpo='medio',piel=2,pelo='melena',color='castano',superior='polera-xlm',inferior='jeans',accesorios=['lentes']),
+ 'camila':dict(cuerpo='medio',piel=2,pelo='melena',color='castano',superior='polera-tg',inferior='jeans',accesorios=['lentes']),
  'diego':dict(cuerpo='ancho',piel=3,pelo='corto',color='negro',superior='poleron',inferior='negro',accesorios=['audifonos']),
  'valentina':dict(cuerpo='delgado',piel=4,pelo='afro',color='negro',superior='chaqueta',inferior='falda',accesorios=['mochila']),
  'matias':dict(cuerpo='medio',piel=1,pelo='corto',color='cobrizo',superior='polera-btc',inferior='short',accesorios=['gorro']),

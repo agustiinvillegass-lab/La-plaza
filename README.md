@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/marca/banner-readme.png" alt="Touchgrass: la feria de proyectos de la comunidad" width="100%">
+<img src="assets/marca/isotipo.png" alt="Logo de Touchgrass" width="160">
 
 # Touchgrass
 

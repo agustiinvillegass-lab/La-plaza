@@ -16,6 +16,13 @@
 //!   que no se pueda inflar con cuentas falsas desde la casa.
 //! - Una sala puede pedir haber asistido a un evento o tener un nivel.
 //! - El mural es una grilla que cualquiera puede pintar.
+//! - Feria de proyectos: cada builder abre un "puesto" con su idea o demo y
+//!   va mostrando avances. La gente deja opiniones firmadas (una por cuenta
+//!   por puesto) y el builder marca cuáles le sirvieron y qué hizo con ellas.
+//!   Cada opinión marcada útil suma reputación a quien la dejó y cuenta como
+//!   aporte para su nivel: se sube opinando útil, no solo asistiendo.
+//! - Noche de feria: un organizador sube 3 puestos al escenario y cada cuenta
+//!   vota una vez mientras dura.
 //!
 //! Lo personal (nombre, en qué trabaja, qué busca y qué ofrece) no se guarda
 //! aquí: vive fuera de la cadena para que la persona lo pueda cambiar o borrar.
@@ -25,7 +32,7 @@
 #![no_std]
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, Address, Bytes, BytesN,
-    Env, String, Vec,
+    Env, IntoVal, String, Val, Vec,
 };
 
 const DIA_EN_LEDGERS: u32 = 17_280;
@@ -59,6 +66,19 @@ pub const CONSTRUCTOR_APORTES: u32 = 1;
 pub const REFERENTE_EVENTOS: u32 = 8;
 pub const REFERENTE_CONEXIONES: u32 = 15;
 pub const REFERENTE_APORTES: u32 = 3;
+
+/// Etapas de un puesto: 0 idea, 1 prototipo, 2 demo, 3 en testnet.
+pub const ETAPA_MAX: u32 = 3;
+/// Largo máximo (en bytes) del nombre de un puesto.
+pub const MAX_NOMBRE: u32 = 64;
+/// Largo máximo (en bytes) de la idea, una opinión, un avance o "qué hice".
+pub const MAX_TEXTO: u32 = 280;
+/// Máximo de opiniones guardadas por puesto.
+pub const MAX_OPINIONES: u32 = 100;
+/// Máximo de avances guardados por puesto.
+pub const MAX_AVANCES: u32 = 50;
+/// Puestos que suben al escenario en una noche de feria.
+pub const PUESTOS_POR_FERIA: u32 = 3;
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -94,6 +114,30 @@ pub enum Error {
     QrVencido = 14,
     /// No existe ese nivel.
     NivelInvalido = 15,
+    /// No existe un puesto con ese número.
+    PuestoNoExiste = 16,
+    /// Esa etapa no existe (0 idea, 1 prototipo, 2 demo, 3 en testnet).
+    EtapaInvalida = 17,
+    /// El texto está vacío o es demasiado largo.
+    TextoInvalido = 18,
+    /// Esa cuenta ya opinó en ese puesto.
+    YaOpino = 19,
+    /// El dueño no opina ni vota su propio puesto.
+    PropioPuesto = 20,
+    /// No existe esa opinión en el puesto.
+    OpinionNoExiste = 21,
+    /// Esa opinión ya fue marcada útil.
+    YaMarcada = 22,
+    /// No existe una feria con ese número.
+    FeriaNoExiste = 23,
+    /// Una feria lleva exactamente 3 puestos distintos.
+    PuestosInvalidos = 24,
+    /// Esa cuenta ya votó en esa feria.
+    YaVoto = 25,
+    /// Ese puesto no está en el escenario de esa feria.
+    PuestoNoEnFeria = 26,
+    /// El puesto llegó al máximo de opiniones o avances.
+    PuestoLleno = 27,
 }
 
 #[contracttype]
@@ -139,11 +183,13 @@ pub struct Progreso {
     pub charlas: u32,
     pub proyectos: u32,
     pub ayudas: u32,
+    /// Opiniones suyas que un builder marcó como útiles (reputación).
+    pub utiles: u32,
 }
 
 impl Progreso {
     pub fn aportes(&self) -> u32 {
-        self.charlas + self.proyectos + self.ayudas
+        self.charlas + self.proyectos + self.ayudas + self.utiles
     }
 
     pub fn nivel(&self) -> u32 {
@@ -158,7 +204,7 @@ impl Progreso {
             } else {
                 2
             }
-        } else if self.eventos >= 1 {
+        } else if self.eventos >= 1 || self.utiles >= 1 {
             1
         } else {
             0
@@ -205,6 +251,55 @@ pub struct Baldosa {
     pub color: u32,
 }
 
+/// El puesto de un builder en la feria.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Puesto {
+    pub dueno: Address,
+    pub nombre: String,
+    pub idea: String,
+    /// 0 idea, 1 prototipo, 2 demo, 3 en testnet.
+    pub etapa: u32,
+    pub busca_equipo: bool,
+    /// Cuántos avances ha mostrado.
+    pub avances: u32,
+    /// Cuántas opiniones ha recibido.
+    pub opiniones: u32,
+    pub creado: u64,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Opinion {
+    pub autor: Address,
+    pub texto: String,
+    /// Ledger en que se dejó.
+    pub ledger: u32,
+    pub fecha: u64,
+    /// El builder la marcó como útil.
+    pub util: bool,
+    /// Lo que el builder hizo con ella.
+    pub que_hice: String,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Avance {
+    pub nota: String,
+    pub fecha: u64,
+}
+
+/// Noche de feria: 3 puestos al escenario y una ventana para votar.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Feria {
+    pub id: u32,
+    pub organizador: Address,
+    pub puestos: Vec<u32>,
+    pub inicio: u64,
+    pub fin: u64,
+}
+
 #[contracttype]
 #[derive(Clone)]
 enum Clave {
@@ -222,6 +317,15 @@ enum Clave {
     Progreso(Address),
     Reconocimiento(u32, Address, Aporte),
     Mural(u32, u32),
+    SigPuesto,
+    Puesto(u32),
+    Avances(u32),
+    Opiniones(u32),
+    Opino(u32, Address),
+    SigFeria,
+    Feria(u32),
+    Votos(u32),
+    Voto(u32, Address),
 }
 
 #[contractevent]
@@ -271,6 +375,47 @@ pub struct Pintada {
     pub color: u32,
 }
 
+#[contractevent]
+pub struct PuestoAbierto {
+    #[topic]
+    pub puesto: u32,
+    pub dueno: Address,
+    pub nombre: String,
+    pub etapa: u32,
+}
+
+#[contractevent]
+pub struct AvanceMostrado {
+    #[topic]
+    pub puesto: u32,
+    pub numero: u32,
+}
+
+/// Se publica con el tema "opinion" (`Opinion` ya es el dato guardado).
+#[contractevent(topics = ["opinion"])]
+pub struct OpinionDejada {
+    #[topic]
+    pub puesto: u32,
+    pub autor: Address,
+    pub indice: u32,
+}
+
+#[contractevent]
+pub struct MarcadaUtil {
+    #[topic]
+    pub puesto: u32,
+    pub opinion: u32,
+    pub autor: Address,
+}
+
+#[contractevent]
+pub struct Votado {
+    #[topic]
+    pub feria: u32,
+    pub puesto: u32,
+    pub persona: Address,
+}
+
 #[contract]
 pub struct Touchgrass;
 
@@ -281,6 +426,8 @@ impl Touchgrass {
         s.set(&Clave::Admin, &admin);
         s.set(&Clave::SigEvento, &1u32);
         s.set(&Clave::SigSala, &1u32);
+        s.set(&Clave::SigPuesto, &1u32);
+        s.set(&Clave::SigFeria, &1u32);
     }
 
     // ------------------------------------------------------------ eventos
@@ -606,6 +753,292 @@ impl Touchgrass {
         Self::progreso(env, persona).nivel()
     }
 
+    // -------------------------------------------------------------- feria
+
+    /// Un builder abre su puesto con su idea o demo. Devuelve el número.
+    pub fn abrir_puesto(
+        env: Env,
+        builder: Address,
+        nombre: String,
+        idea: String,
+        etapa: u32,
+        busca_equipo: bool,
+    ) -> Result<u32, Error> {
+        builder.require_auth();
+        if etapa > ETAPA_MAX {
+            return Err(Error::EtapaInvalida);
+        }
+        Self::revisar_texto(&nombre, MAX_NOMBRE)?;
+        Self::revisar_texto(&idea, MAX_TEXTO)?;
+        let id: u32 = env
+            .storage()
+            .instance()
+            .get(&Clave::SigPuesto)
+            .unwrap_or(1);
+        let puesto = Puesto {
+            dueno: builder.clone(),
+            nombre: nombre.clone(),
+            idea,
+            etapa,
+            busca_equipo,
+            avances: 0,
+            opiniones: 0,
+            creado: env.ledger().timestamp(),
+        };
+        Self::guardar(&env, &Clave::Puesto(id), &puesto);
+        env.storage().instance().set(&Clave::SigPuesto, &(id + 1));
+        Self::extender_instancia(&env);
+        PuestoAbierto {
+            puesto: id,
+            dueno: builder,
+            nombre,
+            etapa,
+        }
+        .publish(&env);
+        Ok(id)
+    }
+
+    /// El dueño cuenta qué avanzó. Devuelve cuántos avances lleva.
+    pub fn mostrar_avance(
+        env: Env,
+        builder: Address,
+        puesto: u32,
+        nota: String,
+    ) -> Result<u32, Error> {
+        builder.require_auth();
+        let mut p = Self::puesto(env.clone(), puesto)?;
+        if p.dueno != builder {
+            return Err(Error::NoAutorizado);
+        }
+        Self::revisar_texto(&nota, MAX_TEXTO)?;
+        let mut lista = Self::avances(env.clone(), puesto);
+        if lista.len() >= MAX_AVANCES {
+            return Err(Error::PuestoLleno);
+        }
+        lista.push_back(Avance {
+            nota,
+            fecha: env.ledger().timestamp(),
+        });
+        Self::guardar(&env, &Clave::Avances(puesto), &lista);
+        p.avances = lista.len();
+        Self::guardar(&env, &Clave::Puesto(puesto), &p);
+        AvanceMostrado {
+            puesto,
+            numero: p.avances,
+        }
+        .publish(&env);
+        Ok(p.avances)
+    }
+
+    /// Deja una opinión firmada. Una por cuenta y puesto; el dueño no opina
+    /// el suyo. Devuelve el índice de la opinión (desde 0).
+    pub fn opinar(env: Env, persona: Address, puesto: u32, texto: String) -> Result<u32, Error> {
+        persona.require_auth();
+        let mut p = Self::puesto(env.clone(), puesto)?;
+        if p.dueno == persona {
+            return Err(Error::PropioPuesto);
+        }
+        let ya = Clave::Opino(puesto, persona.clone());
+        if env.storage().persistent().has(&ya) {
+            return Err(Error::YaOpino);
+        }
+        Self::revisar_texto(&texto, MAX_TEXTO)?;
+        let mut lista = Self::opiniones(env.clone(), puesto);
+        if lista.len() >= MAX_OPINIONES {
+            return Err(Error::PuestoLleno);
+        }
+        let indice = lista.len();
+        lista.push_back(Opinion {
+            autor: persona.clone(),
+            texto,
+            ledger: env.ledger().sequence(),
+            fecha: env.ledger().timestamp(),
+            util: false,
+            que_hice: String::from_str(&env, ""),
+        });
+        Self::guardar(&env, &Clave::Opiniones(puesto), &lista);
+        Self::guardar(&env, &ya, &true);
+        p.opiniones = lista.len();
+        Self::guardar(&env, &Clave::Puesto(puesto), &p);
+        OpinionDejada {
+            puesto,
+            autor: persona,
+            indice,
+        }
+        .publish(&env);
+        Ok(indice)
+    }
+
+    /// El dueño marca que una opinión le sirvió y cuenta qué hizo con ella.
+    /// Suma reputación (y un aporte para el nivel) a quien la dejó.
+    pub fn marcar_util(
+        env: Env,
+        builder: Address,
+        puesto: u32,
+        opinion: u32,
+        que_hice: String,
+    ) -> Result<(), Error> {
+        builder.require_auth();
+        let p = Self::puesto(env.clone(), puesto)?;
+        if p.dueno != builder {
+            return Err(Error::NoAutorizado);
+        }
+        Self::revisar_texto(&que_hice, MAX_TEXTO)?;
+        let mut lista = Self::opiniones(env.clone(), puesto);
+        let mut op = lista.get(opinion).ok_or(Error::OpinionNoExiste)?;
+        if op.util {
+            return Err(Error::YaMarcada);
+        }
+        op.util = true;
+        op.que_hice = que_hice;
+        let autor = op.autor.clone();
+        lista.set(opinion, op);
+        Self::guardar(&env, &Clave::Opiniones(puesto), &lista);
+        Self::sumar(&env, &autor, |p| p.utiles += 1);
+        MarcadaUtil {
+            puesto,
+            opinion,
+            autor,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
+    /// Un organizador sube 3 puestos al escenario con una ventana de votación.
+    pub fn crear_feria(
+        env: Env,
+        organizador: Address,
+        puestos: Vec<u32>,
+        inicio: u64,
+        fin: u64,
+    ) -> Result<u32, Error> {
+        organizador.require_auth();
+        if !Self::es_organizador(env.clone(), organizador.clone()) {
+            return Err(Error::NoAutorizado);
+        }
+        if fin <= inicio {
+            return Err(Error::FechasInvalidas);
+        }
+        if puestos.len() != PUESTOS_POR_FERIA {
+            return Err(Error::PuestosInvalidos);
+        }
+        for i in 0..puestos.len() {
+            let p = puestos.get_unchecked(i);
+            Self::puesto(env.clone(), p)?;
+            for j in 0..i {
+                if puestos.get_unchecked(j) == p {
+                    return Err(Error::PuestosInvalidos);
+                }
+            }
+        }
+        let id: u32 = env.storage().instance().get(&Clave::SigFeria).unwrap_or(1);
+        let mut votos: Vec<u32> = Vec::new(&env);
+        for _ in 0..PUESTOS_POR_FERIA {
+            votos.push_back(0);
+        }
+        Self::guardar(
+            &env,
+            &Clave::Feria(id),
+            &Feria {
+                id,
+                organizador,
+                puestos,
+                inicio,
+                fin,
+            },
+        );
+        Self::guardar(&env, &Clave::Votos(id), &votos);
+        env.storage().instance().set(&Clave::SigFeria, &(id + 1));
+        Self::extender_instancia(&env);
+        Ok(id)
+    }
+
+    /// Un voto por cuenta y feria, mientras dura, por un puesto del
+    /// escenario que no sea el propio.
+    pub fn votar(env: Env, persona: Address, feria: u32, puesto: u32) -> Result<(), Error> {
+        persona.require_auth();
+        let f = Self::feria(env.clone(), feria)?;
+        let ahora = env.ledger().timestamp();
+        if ahora < f.inicio || ahora > f.fin {
+            return Err(Error::FueraDeHorario);
+        }
+        let pos = f
+            .puestos
+            .first_index_of(puesto)
+            .ok_or(Error::PuestoNoEnFeria)?;
+        if Self::puesto(env.clone(), puesto)?.dueno == persona {
+            return Err(Error::PropioPuesto);
+        }
+        let ya = Clave::Voto(feria, persona.clone());
+        if env.storage().persistent().has(&ya) {
+            return Err(Error::YaVoto);
+        }
+        let mut votos = Self::resultados(env.clone(), feria);
+        votos.set(pos, votos.get_unchecked(pos) + 1);
+        Self::guardar(&env, &Clave::Votos(feria), &votos);
+        Self::guardar(&env, &ya, &true);
+        Votado {
+            feria,
+            puesto,
+            persona,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
+    pub fn puesto(env: Env, id: u32) -> Result<Puesto, Error> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Puesto(id))
+            .ok_or(Error::PuestoNoExiste)
+    }
+
+    /// Cuántos puestos se han abierto.
+    pub fn puestos(env: Env) -> u32 {
+        let sig: u32 = env.storage().instance().get(&Clave::SigPuesto).unwrap_or(1);
+        sig - 1
+    }
+
+    pub fn opiniones(env: Env, puesto: u32) -> Vec<Opinion> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Opiniones(puesto))
+            .unwrap_or(Vec::new(&env))
+    }
+
+    pub fn avances(env: Env, puesto: u32) -> Vec<Avance> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Avances(puesto))
+            .unwrap_or(Vec::new(&env))
+    }
+
+    pub fn feria(env: Env, id: u32) -> Result<Feria, Error> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Feria(id))
+            .ok_or(Error::FeriaNoExiste)
+    }
+
+    /// Votos de cada puesto, en el orden de `feria(id).puestos`.
+    pub fn resultados(env: Env, feria: u32) -> Vec<u32> {
+        env.storage()
+            .persistent()
+            .get(&Clave::Votos(feria))
+            .unwrap_or(Vec::new(&env))
+    }
+
+    /// Opiniones de esta persona que algún builder marcó como útiles.
+    pub fn reputacion(env: Env, persona: Address) -> u32 {
+        Self::progreso(env, persona).utiles
+    }
+
+    /// Cuántas ferias se han creado.
+    pub fn ferias(env: Env) -> u32 {
+        let sig: u32 = env.storage().instance().get(&Clave::SigFeria).unwrap_or(1);
+        sig - 1
+    }
+
     // -------------------------------------------------------------- salas
 
     pub fn crear_sala(
@@ -748,6 +1181,18 @@ impl Touchgrass {
         });
         env.storage().persistent().set(&lista_clave, &lista);
         Self::extender(env, &lista_clave);
+    }
+
+    fn revisar_texto(texto: &String, max: u32) -> Result<(), Error> {
+        if texto.len() == 0 || texto.len() > max {
+            return Err(Error::TextoInvalido);
+        }
+        Ok(())
+    }
+
+    fn guardar<V: IntoVal<Env, Val>>(env: &Env, clave: &Clave, valor: &V) {
+        env.storage().persistent().set(clave, valor);
+        Self::extender(env, clave);
     }
 
     fn extender(env: &Env, clave: &Clave) {

@@ -5,7 +5,7 @@ use super::*;
 use ed25519_dalek::{Signer, SigningKey};
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
-    Address, BytesN, Env, String,
+    Address, BytesN, Env, String, Vec,
 };
 
 /// Taller de prueba: de las 18:30 a las 21:30 de un día cualquiera.
@@ -442,4 +442,200 @@ fn check_in_pide_solo_la_firma_de_la_persona() {
     let auths = c.env.auths();
     assert_eq!(auths.len(), 1);
     assert_eq!(auths[0].0, ana);
+}
+
+// ------------------------------------------------------------- feria
+
+fn txt(c: &Ctx, s: &str) -> String {
+    String::from_str(&c.env, s)
+}
+
+fn abrir(c: &Ctx, dueno: &Address, nombre: &str) -> u32 {
+    c.c.abrir_puesto(dueno, &txt(c, nombre), &txt(c, "Pagos con QR en ferias libres"), &1, &true)
+}
+
+#[test]
+fn abrir_un_puesto_y_mostrar_avances() {
+    let c = montar();
+    let ana = persona(&c);
+    assert_eq!(c.c.puestos(), 0);
+    let p = abrir(&c, &ana, "Feria Pay");
+    assert_eq!(p, 1);
+    assert_eq!(c.c.puestos(), 1);
+    let puesto = c.c.puesto(&p);
+    assert_eq!(puesto.dueno, ana);
+    assert_eq!(puesto.etapa, 1);
+    assert!(puesto.busca_equipo);
+    assert_eq!(puesto.creado, INICIO + 600);
+    assert_eq!(c.c.mostrar_avance(&ana, &p, &txt(&c, "Ya firma en testnet")), 1);
+    assert_eq!(c.c.mostrar_avance(&ana, &p, &txt(&c, "Primer pago real")), 2);
+    assert_eq!(c.c.puesto(&p).avances, 2);
+    assert_eq!(c.c.avances(&p).len(), 2);
+    let beto = persona(&c);
+    assert_eq!(
+        c.c.try_mostrar_avance(&beto, &p, &txt(&c, "No es mío")),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert_eq!(c.c.try_puesto(&9), Err(Ok(Error::PuestoNoExiste)));
+    assert_eq!(
+        c.c.try_abrir_puesto(&ana, &txt(&c, "X"), &txt(&c, "Y"), &(ETAPA_MAX + 1), &false),
+        Err(Ok(Error::EtapaInvalida))
+    );
+    assert_eq!(
+        c.c.try_abrir_puesto(&ana, &txt(&c, ""), &txt(&c, "Y"), &0, &false),
+        Err(Ok(Error::TextoInvalido))
+    );
+}
+
+#[test]
+fn una_opinion_por_persona_por_puesto() {
+    let c = montar();
+    let (ana, beto, carla) = (persona(&c), persona(&c), persona(&c));
+    let p = abrir(&c, &ana, "Feria Pay");
+    assert_eq!(c.c.opinar(&beto, &p, &txt(&c, "Falta modo sin conexión")), 0);
+    assert_eq!(
+        c.c.try_opinar(&beto, &p, &txt(&c, "Otra más")),
+        Err(Ok(Error::YaOpino))
+    );
+    assert_eq!(c.c.opinar(&carla, &p, &txt(&c, "Cobra en CLP")), 1);
+    let ops = c.c.opiniones(&p);
+    assert_eq!(ops.len(), 2);
+    assert_eq!(ops.get(0).unwrap().autor, beto);
+    assert!(!ops.get(0).unwrap().util);
+    assert_eq!(c.c.puesto(&p).opiniones, 2);
+}
+
+#[test]
+fn nadie_opina_su_propio_puesto_y_el_texto_tiene_limite() {
+    let c = montar();
+    let (ana, beto) = (persona(&c), persona(&c));
+    let p = abrir(&c, &ana, "Feria Pay");
+    assert_eq!(
+        c.c.try_opinar(&ana, &p, &txt(&c, "Está buenísimo")),
+        Err(Ok(Error::PropioPuesto))
+    );
+    let largo: std::string::String = "a".repeat((MAX_TEXTO + 1) as usize);
+    assert_eq!(
+        c.c.try_opinar(&beto, &p, &txt(&c, &largo)),
+        Err(Ok(Error::TextoInvalido))
+    );
+    assert_eq!(
+        c.c.try_opinar(&beto, &42, &txt(&c, "Hola")),
+        Err(Ok(Error::PuestoNoExiste))
+    );
+}
+
+#[test]
+fn solo_el_dueno_marca_util_y_una_vez() {
+    let c = montar();
+    let (ana, beto, carla) = (persona(&c), persona(&c), persona(&c));
+    let p = abrir(&c, &ana, "Feria Pay");
+    c.c.opinar(&beto, &p, &txt(&c, "Falta modo sin conexión"));
+    assert_eq!(
+        c.c.try_marcar_util(&carla, &p, &0, &txt(&c, "...")),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert_eq!(
+        c.c.try_marcar_util(&ana, &p, &5, &txt(&c, "...")),
+        Err(Ok(Error::OpinionNoExiste))
+    );
+    assert_eq!(c.c.reputacion(&beto), 0);
+    assert_eq!(c.c.nivel(&beto), 0);
+    c.c.marcar_util(&ana, &p, &0, &txt(&c, "Agregué cola offline"));
+    let op = c.c.opiniones(&p).get(0).unwrap();
+    assert!(op.util);
+    assert_eq!(op.que_hice, txt(&c, "Agregué cola offline"));
+    assert_eq!(
+        c.c.try_marcar_util(&ana, &p, &0, &txt(&c, "Otra vez")),
+        Err(Ok(Error::YaMarcada))
+    );
+    // Opinar útil da reputación y sube de nivel sin haber asistido.
+    assert_eq!(c.c.reputacion(&beto), 1);
+    assert_eq!(c.c.progreso(&beto).utiles, 1);
+    assert_eq!(c.c.nivel(&beto), 1);
+}
+
+fn feria_de_tres(c: &Ctx) -> (u32, [Address; 3], [u32; 3]) {
+    let duenos = [persona(c), persona(c), persona(c)];
+    let ps = [
+        abrir(c, &duenos[0], "Feria Pay"),
+        abrir(c, &duenos[1], "Ruta Verde"),
+        abrir(c, &duenos[2], "Cuenta Clara"),
+    ];
+    let lista = Vec::from_array(&c.env, ps);
+    let ahora = c.env.ledger().timestamp();
+    let f = c.c.crear_feria(&c.org, &lista, &ahora, &(ahora + 3 * 3600));
+    (f, duenos, ps)
+}
+
+#[test]
+fn crear_feria_tiene_reglas() {
+    let c = montar();
+    let (f, _, ps) = feria_de_tres(&c);
+    assert_eq!(f, 1);
+    assert_eq!(c.c.ferias(), 1);
+    assert_eq!(c.c.feria(&f).puestos, Vec::from_array(&c.env, ps));
+    assert_eq!(c.c.resultados(&f), Vec::from_array(&c.env, [0u32, 0, 0]));
+    let ahora = c.env.ledger().timestamp();
+    let extrano = persona(&c);
+    assert_eq!(
+        c.c.try_crear_feria(&extrano, &Vec::from_array(&c.env, ps), &ahora, &(ahora + 10)),
+        Err(Ok(Error::NoAutorizado))
+    );
+    assert_eq!(
+        c.c.try_crear_feria(&c.org, &Vec::from_array(&c.env, [ps[0], ps[1]]), &ahora, &(ahora + 10)),
+        Err(Ok(Error::PuestosInvalidos))
+    );
+    assert_eq!(
+        c.c.try_crear_feria(&c.org, &Vec::from_array(&c.env, [ps[0], ps[0], ps[1]]), &ahora, &(ahora + 10)),
+        Err(Ok(Error::PuestosInvalidos))
+    );
+    assert_eq!(
+        c.c.try_crear_feria(&c.org, &Vec::from_array(&c.env, [ps[0], ps[1], 99]), &ahora, &(ahora + 10)),
+        Err(Ok(Error::PuestoNoExiste))
+    );
+    assert_eq!(
+        c.c.try_crear_feria(&c.org, &Vec::from_array(&c.env, ps), &ahora, &ahora),
+        Err(Ok(Error::FechasInvalidas))
+    );
+    assert_eq!(c.c.try_feria(&7), Err(Ok(Error::FeriaNoExiste)));
+}
+
+#[test]
+fn un_voto_por_persona_por_feria() {
+    let c = montar();
+    let (f, _, ps) = feria_de_tres(&c);
+    let (diego, eli) = (persona(&c), persona(&c));
+    c.c.votar(&diego, &f, &ps[1]);
+    assert_eq!(c.c.try_votar(&diego, &f, &ps[2]), Err(Ok(Error::YaVoto)));
+    c.c.votar(&eli, &f, &ps[1]);
+    assert_eq!(c.c.resultados(&f), Vec::from_array(&c.env, [0u32, 2, 0]));
+}
+
+#[test]
+fn votar_fuera_de_la_ventana_falla() {
+    let c = montar();
+    let (f, _, ps) = feria_de_tres(&c);
+    let diego = persona(&c);
+    let fin = c.c.feria(&f).fin;
+    c.env.ledger().set_timestamp(fin + 1);
+    assert_eq!(c.c.try_votar(&diego, &f, &ps[0]), Err(Ok(Error::FueraDeHorario)));
+    let inicio = c.c.feria(&f).inicio;
+    c.env.ledger().set_timestamp(inicio - 1);
+    assert_eq!(c.c.try_votar(&diego, &f, &ps[0]), Err(Ok(Error::FueraDeHorario)));
+    c.env.ledger().set_timestamp(fin);
+    c.c.votar(&diego, &f, &ps[0]);
+}
+
+#[test]
+fn nadie_vota_su_propio_puesto_ni_uno_fuera_del_escenario() {
+    let c = montar();
+    let (f, duenos, ps) = feria_de_tres(&c);
+    assert_eq!(c.c.try_votar(&duenos[0], &f, &ps[0]), Err(Ok(Error::PropioPuesto)));
+    let otro_dueno = persona(&c);
+    let fuera = abrir(&c, &otro_dueno, "Fuera");
+    assert_eq!(c.c.try_votar(&duenos[0], &f, &fuera), Err(Ok(Error::PuestoNoEnFeria)));
+    assert_eq!(c.c.try_votar(&duenos[0], &9, &ps[1]), Err(Ok(Error::FeriaNoExiste)));
+    // El dueño sí vota por otro puesto.
+    c.c.votar(&duenos[0], &f, &ps[1]);
 }

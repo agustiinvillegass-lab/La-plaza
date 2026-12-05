@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Jugar · {nombre}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Demo de Touchgrass: una plaza de noche para la comunidad de Stellar Chile. Camina, saluda y conecta con quien vino al evento. Todo es simulado.">
+<meta name="description" content="Demo de Touchgrass: una plaza de noche para comunidades que se juntan en persona. Camina, saluda y conecta con quien vino al evento. Todo es simulado.">
 <meta name="theme-color">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="../img/marca/favicon.png">
@@ -22,7 +22,7 @@
       <div class="marca-bloque">
         <a class="logo" href="../index.html"><img class="pixel-art" src="../img/marca/farol-icono.png" alt="" width="16" height="16"><span data-marca="nombre">Touchgrass</span><span class="oculto-visual">, volver a la portada</span></a>
         <span class="etq etq--demo">Demo</span>
-        <p class="origen" data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</p>
+        <p class="origen" data-marca="origen">Para comunidades que se juntan en persona · proyecto independiente</p>
       </div>
       <p class="promo" id="promo" aria-live="polite">Viendo quién está en la plaza…</p>
       <nav aria-label="Otras páginas"><a href="../marca/index.html">Marca</a></nav>
@@ -33,7 +33,7 @@
   <main class="stage" id="stage">
     <canvas id="world" role="img" aria-label="Plaza isométrica de noche: toca el suelo para caminar, toca a una persona para conectar"></canvas>
     <canvas id="fx" aria-hidden="true"></canvas>
-    <p class="note"><span class="short"><b>Demo.</b> Todo es simulado. Muévete con el joystick o tocando el suelo.</span><span class="long"><b>Muévete con W A S D o las flechas,</b> o toca el suelo. <b>Demo.</b> La entrada con huella, el QR de la puerta, el check-in y las conexiones son simulados. Las personas marcadas "ejemplo" no son reales. Los juegos (estrellas, cancha, rayuela) corren solo en tu navegador.</span></p>
+    <p class="note"><span class="short"><b>Feria de proyectos.</b> Pasa por los puestos, prueba y deja tu opinión. Muévete con el joystick o tocando el suelo.</span><span class="long"><b>Muévete con W A S D o las flechas,</b> o toca el suelo. <b>Feria de proyectos:</b> cada puesto es algo que alguien está construyendo, en el estado que esté. Pruébalo y deja tu opinión firmada; si al builder le sirve, sube tu reputación. Los puestos y personas marcados "ejemplo" no son reales.</span></p>
     <div id="toast" class="aviso" role="status" aria-live="polite" style="opacity:0"></div>
     <div id="joy" aria-hidden="true"><i></i></div>
     <div class="actions">
@@ -51,25 +51,28 @@
   <aside class="panel" id="sheet" aria-label="Paneles de la plaza">
     <div class="sheet-close"><h2 id="sheet-title">Juntos ahora</h2><button class="btn btn--fantasma" id="sheet-x" type="button">Cerrar</button></div>
     <div class="pestanas" role="tablist" aria-label="Paneles">
-      <button class="tab" role="tab" id="t-juntos" aria-controls="p-juntos" aria-selected="true" type="button">Juntos ahora</button>
+      <button class="tab" role="tab" id="t-feria" aria-controls="p-feria" aria-selected="true" type="button">Feria</button>
+      <button class="tab" role="tab" id="t-juntos" aria-controls="p-juntos" aria-selected="false" type="button">Juntos ahora</button>
       <button class="tab" role="tab" id="t-perfil" aria-controls="p-perfil" aria-selected="false" type="button">Mi perfil</button>
       <button class="tab" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" type="button">En la red</button>
     </div>
-    <div class="pane" id="p-juntos" role="tabpanel" aria-labelledby="t-juntos">
+    <div class="pane" id="p-feria" role="tabpanel" aria-labelledby="t-feria"></div>
+    <div class="pane" id="p-juntos" role="tabpanel" aria-labelledby="t-juntos" hidden>
       <label class="campo">Mostrar quién ofrece…<select id="filtro"></select></label>
       <div id="j-list"></div>
     </div>
     <div class="pane" id="p-perfil" role="tabpanel" aria-labelledby="t-perfil" hidden></div>
     <div class="pane" id="p-log" role="tabpanel" aria-labelledby="t-log" hidden>
-      <p class="muted">Lo que haces en el evento demo va a Stellar testnet de verdad: check-in con el QR de la puerta, conexiones, cambiar tu visibilidad y pintar el mural. Cada acción es una transacción que puedes abrir en el explorador. Tu cuenta de prueba vive en este navegador; la entrada con huella (passkey) llega en la próxima etapa.</p>
+      <p class="muted">Funciona sobre la red Stellar (testnet). Abrir un puesto, mostrar un avance, opinar, marcar una opinión como útil y votar en la noche de feria se firman como transacciones que puedes abrir en el explorador (también las conexiones y el mural). Si el contrato desplegado todavía no tiene una función, la demo sigue en modo local y lo dice. Tu cuenta de prueba vive en este navegador.</p>
       <div class="red-estado" id="red-estado" aria-live="polite">Conectando con testnet…</div>
       <div class="log" id="log"></div>
     </div>
     <label class="interruptor"><input type="checkbox" id="visible" checked>
       <span>Mostrar públicamente que estoy en un evento. Si lo apagas, cuentas como "en privado" y nadie ve tu nombre.</span></label>
-    <p class="pie"><span data-marca="origen">Para la comunidad de Stellar Chile · proyecto independiente</span> · <a href="../marca/index.html">Sistema de marca</a></p>
+    <p class="pie"><span data-marca="origen">Para comunidades que se juntan en persona · proyecto independiente</span> · <a href="../marca/index.html">Sistema de marca</a></p>
   </aside>
   <nav class="mnav" aria-label="Secciones">
+    <button type="button" data-pane="feria" aria-pressed="false">Feria</button>
     <button type="button" data-pane="juntos" aria-pressed="false">Juntos</button>
     <button type="button" data-pane="perfil" aria-pressed="false">Mi perfil</button>
     <button type="button" data-pane="log" aria-pressed="false">En la red</button>
@@ -95,6 +98,7 @@
     piedra1: color("piedra-1"), piedra2: color("piedra-2"), piedra3: color("piedra-3"), piedra4: color("piedra-4"),
     calido1: color("calido-1"), calido2: color("calido-2"), calido3: color("calido-3"),
     pasto1: color("pasto-1"), pasto2: color("pasto-2"), pasto3: color("pasto-3"),
+    piedraMedio: color("piedra-medio"), pastoMedio: color("pasto-medio"), seto: color("seto"), agua1: color("agua-1"), agua2: color("agua-2"), madera: color("madera"), gravilla: color("gravilla"),
     zTaller: color("zona-taller"), zHack: color("zona-hackathon"), zMural: color("zona-mural"), zSala: color("zona-sala"), zCancha: color("zona-cancha"),
   };
   K.sombra = alfa(K.tinta, .4); K.linea = alfa(K.tinta, .3); K.tiza = alfa(K.texto, .6); K.tizaSuave = alfa(K.texto, .35); K.luzHoja = alfa(K.calido1, .25); K.luzPiso = alfa(K.farol, .28); K.cerrada = alfa(K.zSala, .45);
@@ -103,39 +107,72 @@
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", K.fondo);
 
   // ---------- world ----------
-  // Plaza de 32x32: dos avenidas en cruz, plaza central adoquinada con la pileta, pasto en los cuatro cuadrantes
-  // y las mismas cuatro zonas en las esquinas. Además: cancha con pelota, rayuela, quiosco, carrito, faroles y estrellas para juntar.
+  // Plaza de 32x32 según el plano aprobado (assets/escenario/PLANO.md): dos senderos de losa en cruz, plazoleta de adoquín con la fuente,
+  // el Prado a la izquierda, senderos de gravilla hacia cada zona, madera bajo las mesas, arboleda al fondo y a la izquierda, seto con reja
+  // a la derecha y abajo. Las cinco zonas y la fuente conservan sus coordenadas. Además: cancha con pelota, rayuela, quiosco, carrito, faroles y estrellas.
   const N = 32, TW = 64, TH = 32, C = 16;
   const ZONES = [
-    { id: "taller", name: "Taller IA + Raven", where: "Tellus Hub, Santiago", status: "En vivo", kind: "evento", x0: 3, y0: 3, x1: 7, y1: 7, color: K.zTaller },
-    { id: "hack", name: "Hackathon Stellar Chile", where: "Próximamente", status: "Próximo", kind: "evento", x0: 24, y0: 3, x1: 28, y1: 7, color: K.zHack },
-    { id: "mural", name: "Mural del Chapter", where: "Pinta una baldosa", status: "Crear juntos", kind: "mural", x0: 3, y0: 24, x1: 7, y1: 28, color: K.zMural },
-    { id: "sala", name: "Sala builders", where: "Reuniones del Chapter", status: "Desde Vecino", kind: "sala", need: 2, x0: 24, y0: 24, x1: 28, y1: 28, color: K.zSala },
+    { id: "taller", name: "Escenario", where: "Noche de feria: 3 proyectos y un voto por cuenta", status: "Próxima", kind: "evento", x0: 3, y0: 3, x1: 7, y1: 7, color: K.zTaller },
+    { id: "feria", name: "Feria de proyectos", where: "Puestos de la comunidad", status: "Abierta", kind: "feria", x0: 20, y0: 3, x1: 28, y1: 7, color: K.zHack },
+    { id: "mural", name: "Mural de la comunidad", where: "Pinta una baldosa", status: "Crear juntos", kind: "mural", x0: 3, y0: 24, x1: 7, y1: 28, color: K.zMural },
+    { id: "sala", name: "Sala de reuniones", where: "Reuniones de la comunidad", status: "Desde Vecino", kind: "sala", need: 2, x0: 24, y0: 24, x1: 28, y1: 28, color: K.zSala },
     { id: "cancha", name: "Cancha", where: "Pichanga abierta", status: "Juego", kind: "juego", x0: 19, y0: 9, x1: 27, y1: 13, color: K.zCancha },
   ];
   const PAINT = [K.calido1, K.pasto3, K.coral, K.piedra4, K.calido2, K.texto]; // pinturas del mural: materiales de la paleta
   const zoneAt = (x, y) => ZONES.find(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) || null;
   const hash = (x, y, s = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
-  const isPath = (x, y) => x === C - 1 || x === C || y === C - 1 || y === C || (Math.abs(x - C + 0.5) <= 4.5 && Math.abs(y - C + 0.5) <= 4.5);
   const CANCHA = ZONES[4], MX = (CANCHA.x0 + CANCHA.x1) / 2, MY = (CANCHA.y0 + CANCHA.y1) / 2;
   const RAYUELA = [10, 9, 8, 7, 6, 5, 4, 3].map(x => [x, C]); // casillas 1 a 8 sobre la avenida oeste
-  const QUIOSCO = { x0: 7, y0: 19 }; // ocupa 2x2
-  const CART = [21, 18];
-  const LAMPS = [], BENCHES = ["13,13", "18,13", "13,18", "18,18"], TREES = [];
-  [2, 6, 23, 27].forEach(t => LAMPS.push(`14,${t}`, `17,${t}`, `${t},14`, `${t},17`));
-  LAMPS.push("11,11", "20,11", "11,20", "20,20");
-  [4, 9, 21, 25].forEach(t => BENCHES.push(`14,${t}`, `17,${t}`, `${t},14`, `${t},17`));
-  const BLOCK = new Set([`${C - 1},${C - 1}`, `${C},${C - 1}`, `${C - 1},${C}`, `${C},${C}`, ...LAMPS, CART.join(",")]);
-  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) BLOCK.add(`${QUIOSCO.x0 + dx},${QUIOSCO.y0 + dy}`);
-  const BENCH_SET = new Set(BENCHES);
-  const nearZone = (x, y) => ZONES.some(z => x >= z.x0 - 1 && x <= z.x1 + 1 && y >= z.y0 - 1 && y <= z.y1 + 1);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { // árboles en el pasto, más tupidos en el borde
-    const k = x + "," + y, edge = x === 0 || y === 0 || x === N - 1 || y === N - 1;
-    if (isPath(x, y) || nearZone(x, y) || BLOCK.has(k) || BENCH_SET.has(k) || [14, 17].includes(x) || [14, 17].includes(y)) continue;
-    if (Math.abs(x - QUIOSCO.x0 - 0.5) < 2.6 && Math.abs(y - QUIOSCO.y0 - 0.5) < 2.6) continue;
-    if (Math.abs(x - CART[0]) < 2 && Math.abs(y - CART[1]) < 2) continue;
-    if (hash(x, y, 1) < (edge ? 0.45 : 0.06)) { TREES.push(k); BLOCK.add(k); }
-  }
+  // Material del suelo de cada baldosa (datos del mapa). Se pinta en este orden: lo último manda.
+  const MAT = Array.from({ length: N }, () => new Array(N).fill("pasto"));
+  const mat = (x, y) => x >= 0 && y >= 0 && x < N && y < N ? MAT[y][x] : "pasto";
+  [ [2, 9, 11, 22, "prado"],                                                              // el Prado: pasto con flores
+    [8, 5, 14, 6, "gravilla"], [17, 5, 19, 6, "gravilla"], [17, 10, 18, 11, "gravilla"],  // senderos secundarios
+    [8, 24, 11, 28, "gravilla"], [8, 26, 14, 27, "gravilla"], [12, 22, 19, 25, "gravilla"], [17, 26, 19, 27, "gravilla"], [9, 17, 10, 23, "gravilla"],
+    [20, 3, 23, 7, "madera"], [20, 24, 23, 28, "madera"],                                 // mesas del hackathon y terraza de la sala
+    [15, 2, 16, 31, "losa"], [2, 15, 29, 16, "losa"], [8, 3, 11, 8, "losa"], [3, 8, 7, 9, "losa"], [21, 14, 22, 14, "losa"], // senderos principales y platea
+    [12, 12, 19, 19, "adoquin"], [14, 29, 17, 31, "adoquin"],                             // plazoleta de la fuente y entrada
+    [3, 3, 7, 7, "losa"], [24, 3, 28, 7, "losa"], [3, 24, 7, 28, "losa"], [24, 24, 28, 28, "madera"], [19, 9, 27, 13, "cancha"], // zonas
+    [4, 19, 5, 20, "agua"],                                                               // laguna del Prado
+  ].forEach(([x0, y0, x1, y1, m]) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) MAT[y][x] = m; });
+  const blando = m => m === "pasto" || m === "prado" || m === "cancha";
+  // Mobiliario: [pieza, x, y, baldosas en x, baldosas en y, opciones]. Cada mueble bloquea su huella (ele: solo la esquina del macetero; libre: no bloquea, como los arcos, que siempre se pudieron cruzar).
+  const QUIOSCO = { x0: 12, y0: 22 }; // ocupa 2x2
+  const CART = [18, 24];              // el carrito ocupa (17,24) y (18,24); la fila se arma en (19,24)
+  const MUEBLES = [
+    ["fuente", C - 1, C - 1, 2, 2],
+    ["escenario", 3, 4, 3, 3], ["bancas-l", 8, 3, 2, 2, { ele: true }], ["bancas-l", 10, 3, 2, 2, { ele: true }],
+    // la feria de proyectos: los puestos se dibujan en el lienzo (ver SLOTS más abajo)
+    ["arco-cancha", CANCHA.x0 - 1, MY, 1, 1, { libre: true }], ["arco-cancha", CANCHA.x1 + 1, MY, 1, 1, { flip: true, libre: true }], ["graderia", 21, 8, 2, 1], ["graderia", 24, 8, 2, 1],
+    ["andamio", 4, 23, 2, 1], ["tarros", 6, 23], ["tarros", 2, 26],
+    ["sala", 24, 24, 5, 2, { flip: true }], ["mesa-sillas", 21, 25], ["mesa-sillas", 22, 27], ["mesa-sillas", 20, 27],
+    ["quiosco", QUIOSCO.x0, QUIOSCO.y0, 2, 2], ["carrito", CART[0] - 1, CART[1], 2, 1], ["mesa-sillas", 13, 25], ["mesa-sillas", 19, 22],
+    ["pergola", 23, 18, 3, 2], ["jardinera", 22, 19], ["jardinera", 26, 19], ["mesa-sillas", 21, 20], ["mesa-sillas", 27, 20],
+    ["arco-entrada", 15, 30, 2, 1, { flip: true }], ["bicicletero", 12, 29, 2, 1],
+    ["perro", 7, 18],
+  ];
+  const MANTAS = ["6,17", "8,12", "5,14"];                          // en el suelo: se camina sobre ellas
+  const LAGUNA = ["4,19", "5,19", "4,20", "5,20"];
+  const GUIRNALDAS = [[11, 13], [19, 20], [12, 26], [9, 9]];        // farol de la izquierda; el otro está en (x + 2, y - 2): 128 px en pantalla
+  const LAMPS = [], BENCHES = [], TREES = [];
+  [2, 6, 21, 28].forEach(t => LAMPS.push(`14,${t}`, `17,${t}`));    // a los lados del sendero norte-sur
+  [2, 6, 23, 27].forEach(t => LAMPS.push(`${t},14`, `${t},17`));    // a los lados del sendero oeste-este
+  LAMPS.splice(LAMPS.indexOf("6,17"), 1);                          // ese taparía una casilla de la rayuela
+  GUIRNALDAS.forEach(([x, y]) => LAMPS.push(`${x},${y}`, `${x + 2},${y - 2}`));
+  LAMPS.push("11,20", "23,8");
+  // Bancas sueltas [x, y, volteada]: se camina hasta ellas para sentarse. Sin voltear miran al sureste; volteadas, al suroeste.
+  const BANCAS = [[14, 4], [14, 9], [14, 20], [4, 14, 1], [9, 14, 1], [25, 14, 1], [13, 13], [18, 13, 1], [13, 18], [8, 7, 1], [10, 7, 1]];
+  BANCAS.forEach(([x, y]) => BENCHES.push(x + "," + y));
+  MUEBLES.forEach(([k, x, y]) => { if (k === "bancas-l") BENCHES.push(`${x + 1},${y}`, `${x},${y + 1}`); }); // los dos brazos de la banca en L
+  // Árboles sueltos: lejos de la rayuela, las zonas y el punto de aparición, porque la copa tapa unas nueve baldosas hacia el fondo.
+  [[3, 11], [5, 12], [2, 10], [3, 22], [7, 22], [11, 2], [5, 2], [19, 2], [2, 6], [2, 19], [29, 2], [2, 29], [29, 20], [29, 23], [21, 29], [28, 19], [28, 22]].forEach(([x, y]) => TREES.push(x + "," + y));
+  const arboleda = (x, y) => x < 2 || y < 2;                                             // fondo e izquierda: árboles
+  const cierre = (x, y) => !arboleda(x, y) && (x > 29 || y > 29) && mat(x, y) !== "adoquin"; // derecha y abajo: seto con reja, salvo la entrada
+  const SLOTS = [[20, 3], [23, 3], [26, 3], [21, 6], [24, 6], [27, 6], [28, 3]]; // puestos de la feria: una baldosa cada uno (mesa con toldo)
+  const BLOCK = new Set([...LAMPS, ...TREES, ...LAGUNA, "14,30", ...SLOTS.map(([x, y]) => x + "," + y)]);                       // (14,30): el letrero del QR junto al arco
+  MUEBLES.forEach(([k, x, y, a = 1, b = 1, o = {}]) => { if (!o.libre) for (let dx = 0; dx < (o.ele ? 1 : a); dx++) for (let dy = 0; dy < (o.ele ? 1 : b); dy++) BLOCK.add(`${x + dx},${y + dy}`); });
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (arboleda(x, y) || cierre(x, y)) BLOCK.add(x + "," + y);
+  const BENCH_SET = new Set(BENCHES), TREE_SET = new Set(TREES);
 
   // ---------- personajes (piezas de assets/personajes, ver LEEME.md) ----------
   // Cada pieza es una hoja de 512x256: 8 cuadros de 64x128 (quieto, camina 1-4, saluda 1-2, sentado) x 2 filas (frente, espalda).
@@ -144,14 +181,14 @@
   const OPC = {
     cuerpo: ["delgado", "medio", "ancho"], piel: [1, 2, 3, 4],
     pelo: ["corto", "melena", "largo", "afro", "tomate", "rapado"], color: ["negro", "castano", "cobrizo", "rubio", "gris", "rosado"],
-    superior: ["polera-btc", "polera-xlm", "poleron", "chaqueta", "camisa", "chaleco"], inferior: ["jeans", "negro", "short", "falda"],
+    superior: ["polera-btc", "polera-tg", "poleron", "chaqueta", "camisa", "chaleco"], inferior: ["jeans", "negro", "short", "falda"],
     accesorios: ["gorro", "lentes", "mochila", "audifonos"],
   };
   const NOMBRES = {
     cuerpo: { delgado: "Delgado", medio: "Medio", ancho: "Ancho" }, piel: { 1: "Tono 1", 2: "Tono 2", 3: "Tono 3", 4: "Tono 4" },
     pelo: { corto: "Corto", melena: "Melena", largo: "Largo", afro: "Afro", tomate: "Tomate", rapado: "Rapado" },
     color: { negro: "Negro", castano: "Castaño", cobrizo: "Cobrizo", rubio: "Rubio", gris: "Gris", rosado: "Rosado" },
-    superior: { "polera-btc": "Polera BTC", "polera-xlm": "Polera XLM", poleron: "Polerón", chaqueta: "Chaqueta", camisa: "Camisa", chaleco: "Chaleco" },
+    superior: { "polera-btc": "Polera BTC", "polera-tg": "Polera " + window.TOUCHGRASS.nombre, poleron: "Polerón", chaqueta: "Chaqueta", camisa: "Camisa", chaleco: "Chaleco" },
     inferior: { jeans: "Jeans", negro: "Pantalón negro", short: "Short", falda: "Falda" },
     accesorios: { gorro: "Gorro", lentes: "Lentes", mochila: "Mochila", audifonos: "Audífonos" },
   };
@@ -164,17 +201,17 @@
   }
   // Los cuatro primeros son los EJEMPLOS de generar-personajes.py; los otros cuatro son combinaciones nuevas de las mismas piezas.
   const LOOKS = {
-    "Camila": { cuerpo: "medio", piel: 2, pelo: "melena", color: "castano", superior: "polera-xlm", inferior: "jeans", accesorios: ["lentes"] },
+    "Camila": { cuerpo: "medio", piel: 2, pelo: "melena", color: "castano", superior: "polera-tg", inferior: "jeans", accesorios: ["lentes"] },
     "Diego": { cuerpo: "ancho", piel: 3, pelo: "corto", color: "negro", superior: "poleron", inferior: "negro", accesorios: ["audifonos"] },
     "Valentina": { cuerpo: "delgado", piel: 4, pelo: "afro", color: "negro", superior: "chaqueta", inferior: "falda", accesorios: ["mochila"] },
     "Matías": { cuerpo: "medio", piel: 1, pelo: "corto", color: "cobrizo", superior: "polera-btc", inferior: "short", accesorios: ["gorro"] },
     "Fernanda": { cuerpo: "delgado", piel: 2, pelo: "largo", color: "cobrizo", superior: "camisa", inferior: "jeans", accesorios: ["lentes"] },
     "Joaquín": { cuerpo: "ancho", piel: 1, pelo: "rapado", color: "castano", superior: "chaleco", inferior: "negro", accesorios: ["mochila"] },
-    "Antonia": { cuerpo: "medio", piel: 3, pelo: "tomate", color: "rubio", superior: "polera-xlm", inferior: "falda", accesorios: ["audifonos"] },
+    "Antonia": { cuerpo: "medio", piel: 3, pelo: "tomate", color: "rubio", superior: "polera-tg", inferior: "falda", accesorios: ["audifonos"] },
     "Tomás": { cuerpo: "delgado", piel: 4, pelo: "rapado", color: "rosado", superior: "polera-btc", inferior: "short", accesorios: ["gorro"] },
     "Ignacio": { cuerpo: "medio", piel: 3, pelo: "corto", color: "negro", superior: "camisa", inferior: "jeans", accesorios: ["mochila", "lentes"] },
     "Sofía": { cuerpo: "medio", piel: 1, pelo: "largo", color: "rubio", superior: "chaleco", inferior: "falda", accesorios: [] },
-    "Benjamín": { cuerpo: "ancho", piel: 2, pelo: "afro", color: "castano", superior: "polera-xlm", inferior: "short", accesorios: ["audifonos"] },
+    "Benjamín": { cuerpo: "ancho", piel: 2, pelo: "afro", color: "castano", superior: "polera-tg", inferior: "short", accesorios: ["audifonos"] },
     "Catalina": { cuerpo: "delgado", piel: 3, pelo: "melena", color: "gris", superior: "chaqueta", inferior: "negro", accesorios: ["gorro"] },
   };
   function lookFromSeed(seed) { // aspecto estable para personas reales que no eligieron uno
@@ -193,6 +230,7 @@
   function sheetFor(l) {
     const key = JSON.stringify(l); if (sheets.has(key)) return sheets.get(key);
     // Orden de capas (LEEME): sombra aparte, cuerpo, inferior, superior, estampado, mochila, pelo, gorro / lentes / audífonos.
+    if (l.superior === "polera-xlm") l = Object.assign({}, l, { superior: "polera-tg" }); // perfiles guardados con la polera anterior
     const print = l.superior.startsWith("polera-") ? l.superior.slice(7) : null;
     const names = ["cuerpo-" + l.cuerpo + "-piel" + l.piel, "inferior-" + l.inferior + "-" + l.cuerpo, "superior-" + l.superior + "-" + l.cuerpo];
     if (print) names.push("estampado-" + print + "-der");
@@ -235,22 +273,17 @@
   // Progreso de ejemplo: ya fue a 2 eventos y conoció a 3 personas en ellos.
   const me = {
     key: "me", name: "Tú", color: K.farol, x: 17, y: 19, path: [], say: "", sayAt: 0, real: true, isMe: true,
-    events: ["Stellar Barrio", "Coffee Break #6"], eventConns: 3, aportes: 0, zone: null,
+    events: ["Encuentro de barrio", "Café de la comunidad"], eventConns: 3, aportes: 0, utiles: 0, zone: null,
     profile: { trabajo: "", busco: [], ofrezco: [] }, look: cleanLook(DEFAULT_LOOK),
   };
   try { const l = JSON.parse(localStorage.getItem("touchgrass-look") || "null"); if (l) me.look = cleanLook(l); } catch (e) {}
   function saveLook() { try { localStorage.setItem("touchgrass-look", JSON.stringify(me.look)); } catch (e) {} }
   let signedIn = false, checkedIn = false;
   const LEVELS = ["Recién llegado", "Visitante", "Vecino", "Constructor", "Referente"];
-  function levelOf(p) {
-    if (p.events.length >= 8 && p.eventConns >= 15 && p.aportes >= 3) return 4;
-    if (p.events.length >= 3 && p.eventConns >= 5) return p.aportes >= 1 ? 3 : 2;
-    return p.events.length >= 1 ? 1 : 0;
-  }
-  const NEXT = [ // metas para el siguiente nivel: [eventos, conexiones en eventos, aportes]
-    [1, 0, 0], [3, 5, 0], [3, 5, 1], [8, 15, 3], null,
-  ];
-  const TAGS = ["Soroban", "Frontend", "Diseño", "Producto", "Legal", "Inversión", "Equipo para hackathon", "Mentoría", "Pagos", "Comunidad"];
+  // El nivel sube SOLO por opiniones útiles: un builder marcó tu opinión y contó qué hizo con ella. Publicar o asistir no suma.
+  const NEXT = [1, 2, 4, 8, null]; // opiniones útiles para llegar al nivel siguiente
+  function levelOf(p) { const u = p.utiles || 0; let lv = 0; while (NEXT[lv] != null && u >= NEXT[lv]) lv++; return lv; }
+  const TAGS = ["Backend", "Frontend", "Diseño", "Producto", "Legal", "Inversión", "Equipo para hackathon", "Mentoría", "Pagos", "Comunidad"];
   try { const s = JSON.parse(localStorage.getItem("touchgrass-perfil") || "null"); if (s && typeof s.trabajo === "string") { me.profile = { trabajo: s.trabajo.slice(0, 80), busco: (s.busco || []).filter(t => TAGS.includes(t)), ofrezco: (s.ofrezco || []).filter(t => TAGS.includes(t)) }; signedIn = !!s.signedIn; } } catch (e) {}
   function saveProfile() { try { localStorage.setItem("touchgrass-perfil", JSON.stringify({ ...me.profile, signedIn })); } catch (e) {} }
   let filterTag = "";
@@ -263,20 +296,20 @@
 
   const BOT_NAMES = ["Camila", "Diego", "Valentina", "Matías", "Fernanda", "Joaquín", "Antonia", "Tomás", "Ignacio", "Sofía", "Benjamín", "Catalina"];
   const BOT_COLORS = [K.piedra4, K.calido2, K.pasto3, K.calido3, K.piedra3, K.pasto2, K.calido1, K.piedra4, K.pasto3, K.calido2, K.pasto2, K.calido3]; // solo se ven si no cargan los personajes
-  const LINES = ["¿Alguien probó Raven?", "Busco equipo para la hackathon", "¡Hola Chapter!", "¿Qué estás construyendo?", "El taller está buenísimo", "Pinté el mural", "Nos vemos en la sala", "Soroban o SDK de JS?",
+  const LINES = ["¿Alguien viene por primera vez?", "¿Ya probaste el demo de Vuelto?", "¡Hola a todos!", "¿Qué estás construyendo?", "Le dejé una opinión a Fomento UF", "Pinté el mural", "Nos vemos en la sala", "¿Frontend o backend?",
     "¿Una pichanga?", "Voy por estrellas", "¿Quién quiere sopaipillas?", "Me la juego en la rayuela", "Qué linda la plaza de noche"];
   const BOT_PROFILES = [
-    { trabajo: "Wallet para remesas Chile–Perú", busco: ["Diseño", "Inversión"], ofrezco: ["Soroban"], lvl: 3 },
-    { trabajo: "Estudio Ingeniería, aprendiendo Soroban", busco: ["Mentoría", "Equipo para hackathon"], ofrezco: ["Frontend"], lvl: 1 },
+    { trabajo: "App para mandar plata a la familia", busco: ["Diseño", "Inversión"], ofrezco: ["Backend"], lvl: 3 },
+    { trabajo: "Estudio Ingeniería, aprendiendo a programar", busco: ["Mentoría", "Equipo para hackathon"], ofrezco: ["Frontend"], lvl: 1 },
     { trabajo: "Diseño UX para apps de pagos", busco: ["Equipo para hackathon"], ofrezco: ["Diseño", "Producto"], lvl: 2 },
     { trabajo: "Abogado fintech", busco: ["Comunidad"], ofrezco: ["Legal"], lvl: 2 },
-    { trabajo: "Marketplace de arte con NFT", busco: ["Soroban", "Pagos"], ofrezco: ["Comunidad"], lvl: 1 },
-    { trabajo: "Oráculo de la UF en Soroban", busco: ["Frontend"], ofrezco: ["Soroban", "Mentoría"], lvl: 4 },
+    { trabajo: "Tienda en línea de arte local", busco: ["Backend", "Pagos"], ofrezco: ["Comunidad"], lvl: 1 },
+    { trabajo: "Datos abiertos de precios", busco: ["Frontend"], ofrezco: ["Backend", "Mentoría"], lvl: 4 },
     { trabajo: "Organiza meetups en Valparaíso", busco: ["Mentoría"], ofrezco: ["Comunidad"], lvl: 3 },
-    { trabajo: "Recién llegado al ecosistema", busco: ["Equipo para hackathon", "Mentoría"], ofrezco: ["Producto"], lvl: 0 },
+    { trabajo: "Recién llegado a la comunidad", busco: ["Equipo para hackathon", "Mentoría"], ofrezco: ["Producto"], lvl: 0 },
     { trabajo: "Pagos con QR para ferias libres", busco: ["Pagos", "Inversión"], ofrezco: ["Frontend"], lvl: 2 },
-    { trabajo: "Comunidad de devs en Concepción", busco: ["Soroban"], ofrezco: ["Comunidad", "Mentoría"], lvl: 3 },
-    { trabajo: "Tokenización de facturas", busco: ["Legal", "Soroban"], ofrezco: ["Producto"], lvl: 1 },
+    { trabajo: "Comunidad de devs en Concepción", busco: ["Backend"], ofrezco: ["Comunidad", "Mentoría"], lvl: 3 },
+    { trabajo: "Facturas más simples para pymes", busco: ["Legal", "Backend"], ofrezco: ["Producto"], lvl: 1 },
     { trabajo: "Ilustración y diseño de juegos", busco: ["Equipo para hackathon"], ofrezco: ["Diseño"], lvl: 1 },
   ];
   const bots = BOT_NAMES.map((n, i) => ({
@@ -333,7 +366,7 @@
       const cfg = await RED.listo, [vis, priv] = await RED.contar();
       box.replaceChildren();
       const c = el("a", "Contrato " + cfg.contrato.slice(0, 6) + "…" + cfg.contrato.slice(-4)); c.href = RED.enlaceContrato(); c.target = "_blank"; c.rel = "noopener";
-      box.append(c, el("p", `${cfg.nombre_evento}: ${vis} visibles y ${priv} en privado ahora, leído del contrato.`));
+      box.append(c, el("p", `Evento demo: ${vis} visibles y ${priv} en privado ahora, leído del contrato.`));
       if (RED.direccion) {
         const nv = await RED.nivel().catch(() => null);
         const a = el("a", "Tu cuenta de prueba " + RED.direccion.slice(0, 6) + "…"); a.href = RED.enlaceCuenta(); a.target = "_blank"; a.rel = "noopener";
@@ -406,7 +439,7 @@
 
   // ---------- canvas ----------
   const cv = $("world"), ctx = cv.getContext("2d");
-  let W = 0, H = 0, DPR = 1, camX = 0, camY = 0, Z = 0; // Z: zoom entero (1 o 2) para que el pixel art no se deforme
+  let W = 0, H = 0, DPR = 1, camX = 0, camY = 0, camFX = 0, camFY = 0, Z = 0; // Z: zoom entero (1 o 2) para que el pixel art no se deforme
   function resize() {
     const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR;
     if (!Z && W) { Z = W < 600 || H < 500 ? 1 : 2; $("zoom").textContent = Z === 2 ? "Alejar" : "Acercar"; }
@@ -475,43 +508,32 @@
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const at = k => k.split(",").map(Number);
   const onScreen = (cx, cy, m = 80) => cx > -m && cy > -m && cx < W / Z + m && cy < H / Z + m * 2;
-  function poly(pts, fill) { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); ctx.fill(); }
   function shadow(cx, cy, rx, ry) { ctx.fillStyle = K.sombra; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
-  function tileColor(x, y) {
-    const odd = (x + y) % 2;
-    if (zoneAt(x, y)?.kind === "juego") return [x % 2 ? K.pasto2 : K.pasto3, K.pasto1];
-    if (isPath(x, y)) return [K.piedra2, K.piedra1];
-    return [K.pasto1, K.linea];
-  }
-  const FLOWERS = [K.coral, K.calido1, K.piedra4, K.texto, K.calido2];
-  function flowers(cx, cy, x, y) {
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = FLOWERS[Math.floor(hash(x, y, 10 + i) * FLOWERS.length)];
-      ctx.fillRect(Math.round(cx - 14 + hash(x, y, 20 + i) * 28), Math.round(cy - 6 + hash(x, y, 30 + i) * 12), 2, 2);
-    }
-  }
-  function seg(x0, y0, x1, y1) { const [a, b] = iso(x0, y0), [c, d] = iso(x1, y1); ctx.moveTo(a, b); ctx.lineTo(c, d); }
-  function pitchLines() {
-    const z = CANCHA, l = z.x0 - .5, r = z.x1 + .5, t = z.y0 - .5, b = z.y1 + .5;
-    ctx.strokeStyle = K.tiza; ctx.lineWidth = 1.5; ctx.beginPath();
-    seg(l, t, r, t); seg(r, t, r, b); seg(r, b, l, b); seg(l, b, l, t); seg(MX, t, MX, b);
-    seg(l, MY - 1.6, l + 1.4, MY - 1.6); seg(l + 1.4, MY - 1.6, l + 1.4, MY + 1.6); seg(l + 1.4, MY + 1.6, l, MY + 1.6);
-    seg(r, MY - 1.6, r - 1.4, MY - 1.6); seg(r - 1.4, MY - 1.6, r - 1.4, MY + 1.6); seg(r - 1.4, MY + 1.6, r, MY + 1.6);
-    ctx.stroke();
-    const [cx, cy] = iso(MX, MY); ctx.beginPath(); ctx.ellipse(cx, cy, 1.2 * TW / Math.SQRT2, 1.2 * TH / Math.SQRT2, 0, 0, Math.PI * 2); ctx.stroke();
-  }
-  let rayNext = 0, rayDone = 0, rayTile = "";
-  function rayuelaChalk() {
-    RAYUELA.forEach(([x, y], i) => {
-      const [cx, cy] = iso(x, y); if (!onScreen(cx, cy)) return;
-      ctx.beginPath(); ctx.moveTo(cx, cy - TH * .36); ctx.lineTo(cx + TW * .36, cy); ctx.lineTo(cx, cy + TH * .36); ctx.lineTo(cx - TW * .36, cy); ctx.closePath();
-      if (i === rayNext && rayNext > 0) { ctx.fillStyle = K.luzPiso; ctx.fill(); }
-      ctx.strokeStyle = K.tiza; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = K.texto; ctx.font = K.fNum; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(i + 1), cx, cy + 1);
-    });
-    const [x, y] = RAYUELA[RAYUELA.length - 1], [cx, cy] = iso(x - 1, y);
-    if (onScreen(cx, cy)) pill("Rayuela · cielo", cx, cy - 6, K.fondo, K.texto);
+  // ---------- escenario: piezas de img/escenario (tamaños y anclas en assets/escenario/PIEZAS.md) ----------
+  // Si una pieza no carga, el suelo se pinta con el color plano de su material y el objeto no se dibuja: el juego sigue igual.
+  const ESC = {};
+  const PIEZAS = ["baldosa-1", "baldosa-2", "baldosa-3", "adoquin-1", "adoquin-2", "adoquin-3", "gravilla-1", "gravilla-2", "madera-1", "madera-2",
+    "pasto-1", "pasto-2", "pasto-flores-1", "pasto-flores-2", "pasto-flores-3", "pasto-alto-1", "agua-1", "agua-2",
+    "solera-ne", "solera-no", "solera-se", "solera-so", "solera-esquina-n", "solera-esquina-s", "solera-esquina-e", "solera-esquina-o",
+    "manta", "jardinera", "mesa-sillas", "mesa-larga", "bancas-l", "banca", "carrito", "bicicletero", "graderia", "arco-cancha", "pizarra", "andamio", "tarros",
+    "pergola", "carpa", "sala-cerrada", "sala-abierta", "arco-entrada", "seto", "reja", "guirnalda", "perro-1", "perro-2", "pelota",
+    "arbol", "farol-encendido", "fuente-1", "fuente-2", "fuente-3", "quiosco", "escenario-vivo", "escenario-apagado"];
+  // Ancla: el pixel de la imagen que cae en el centro de la huella.
+  const ANCLA = { jardinera: [32, 30], "mesa-sillas": [32, 46], "mesa-larga": [64, 54], "bancas-l": [64, 62], banca: [40, 54], carrito: [48, 70], bicicletero: [48, 38],
+    graderia: [64, 38], "arco-cancha": [32, 46], pizarra: [24, 62], andamio: [64, 102], tarros: [16, 26], pergola: [96, 118], carpa: [96, 126], sala: [160, 182],
+    "arco-entrada": [64, 118], seto: [32, 46], reja: [32, 46], perro: [18, 28], arbol: [48, 134], farol: [20, 96], fuente: [64, 74], quiosco: [60, 116], escenario: [104, 164] };
+  const MATK = { losa: K.piedra2, adoquin: K.piedraMedio, gravilla: K.gravilla, madera: K.madera, pasto: K.pasto1, prado: K.pasto2, cancha: K.pastoMedio, agua: K.agua2 };
+  const TIZAS = [K.texto, K.coral, K.vivo, K.farol]; // tizas de la rayuela, como en la pieza
+  const mezcla = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+  function tileName(x, y, cuadro) {
+    const m = MAT[y][x], h = mezcla(x, y);
+    if (m === "losa") return "baldosa-" + (h % 7 < 4 ? 1 : h % 7 < 6 ? 2 : 3);
+    if (m === "adoquin") return y < 28 && Math.floor(Math.max(Math.abs(x - C + .5), Math.abs(y - C + .5))) % 2 ? "adoquin-3" : "adoquin-" + (1 + h % 2); // anillos claros alrededor de la fuente
+    if (m === "gravilla" || m === "madera") return m + "-" + (1 + h % 2);
+    if (m === "agua") return "agua-" + (cuadro ? 2 : 1);
+    if (m === "cancha") return "pasto-1";
+    if (m === "prado") return ["pasto-flores-1", "pasto-1", "pasto-flores-2", "pasto-1", "pasto-alto-1", "pasto-flores-3", "pasto-2", "pasto-1"][h % 8];
+    return arboleda(x, y) || cierre(x, y) ? "pasto-1" : ["pasto-1", "pasto-1", "pasto-2", "pasto-alto-1", "pasto-1"][h % 5];
   }
   // Halos de luz pre-dibujados una vez: crear gradientes en cada cuadro es caro en celulares.
   const glows = new Map();
@@ -521,74 +543,151 @@
     [[1, .16], [.66, .3], [.36, .5]].forEach(([k, m]) => { g.fillStyle = alfa(tinte, a * m); g.beginPath(); g.arc(r * 2, r * 2, r * 2 * k, 0, Math.PI * 2); g.fill(); });
     glows.set(key, c); return c;
   }
-  function lampGlow(k) {
-    const [x, y] = at(k), [cx, cy] = iso(x, y); if (!onScreen(cx, cy, 120)) return;
-    ctx.drawImage(glow(90, K.farol, .2), cx - 90, cy - 45, 180, 90);
-  }
-  function lamp(k) {
-    const [x, y] = at(k), [cx, cy] = iso(x, y);
-    ctx.fillStyle = K.tinta; ctx.fillRect(cx - 5, cy - 3, 10, 4);
-    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 2, cy - 44, 4, 42);
-    ctx.drawImage(glow(18, K.calido1, .7), cx - 18, cy - 66, 36, 36);
-    ctx.fillStyle = K.calido1; ctx.fillRect(cx - 4, cy - 53, 8, 9);
-    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 6, cy - 56, 12, 3); ctx.fillRect(cx - 5, cy - 44, 10, 2);
-  }
-  function tree(k) {
-    const [x, y] = at(k), [cx, cy] = iso(x, y), s = 0.8 + hash(x, y, 3) * 0.5, dark = hash(x, y, 4) < .5;
-    shadow(cx, cy, 16 * s, 7 * s);
-    ctx.fillStyle = K.calido3; ctx.fillRect(cx - 3, cy - 18 * s, 6, 18 * s);
-    ctx.fillStyle = dark ? K.pasto2 : K.pasto3; ctx.beginPath(); ctx.arc(cx, cy - 30 * s, 17 * s, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = dark ? K.pasto3 : K.luzHoja; ctx.beginPath(); ctx.arc(cx - 5 * s, cy - 35 * s, 9 * s, 0, Math.PI * 2); ctx.fill();
-  }
-  function bench(k) {
-    const [x, y] = at(k), [cx, cy] = iso(x, y);
-    ctx.fillStyle = K.tinta; ctx.fillRect(cx - 13, cy - 7, 3, 7); ctx.fillRect(cx + 10, cy - 7, 3, 7);
-    poly([[cx - 18, cy - 8], [cx, cy - 16], [cx + 18, cy - 8], [cx, cy]], K.calido3);
-    poly([[cx - 18, cy - 8], [cx, cy], [cx, cy + 2], [cx - 18, cy - 6]], K.tinta);
-    poly([[cx, cy], [cx + 18, cy - 8], [cx + 18, cy - 6], [cx, cy + 2]], K.tinta);
-  }
-  function fountain() {
-    const [cx, cy] = iso(C, C);
-    ctx.fillStyle = K.piedra3; ctx.beginPath(); ctx.ellipse(cx, cy - TH / 2, 56, 28, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = K.piedra4; ctx.beginPath(); ctx.ellipse(cx, cy - TH / 2 - 4, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = K.farol; ctx.beginPath(); ctx.moveTo(cx, cy - 64); ctx.lineTo(cx + 6, cy - 46); ctx.lineTo(cx - 6, cy - 46); ctx.closePath(); ctx.fill();
-    pill("Stellar", cx, cy - 74, K.fondo, K.texto, K.fRotulo);
-  }
-  function quiosco() {
-    const ox = QUIOSCO.x0 - .5, oy = QUIOSCO.y0 - .5;
-    const P = (x, y, h = 0) => { const [a, b] = iso(ox + x, oy + y); return [a, b - h]; };
-    poly([P(0, 0, 6), P(2, 0, 6), P(2, 2, 6), P(0, 2, 6)], K.piedra4);
-    poly([P(0, 2, 6), P(2, 2, 6), P(2, 2), P(0, 2)], K.piedra1);
-    poly([P(2, 0, 6), P(2, 2, 6), P(2, 2), P(2, 0)], K.piedra3);
-    ctx.fillStyle = K.texto;
-    [[.25, .25], [1.75, .25], [1.75, 1.75], [.25, 1.75]].forEach(([x, y]) => { const [a, b] = P(x, y, 6); ctx.fillRect(a - 1.5, b - 36, 3, 36); });
-    const ap = P(1, 1, 72), n = P(-.15, -.15, 40), e = P(2.15, -.15, 40), s = P(2.15, 2.15, 40), w = P(-.15, 2.15, 40);
-    poly([n, e, ap], K.calido3); poly([w, n, ap], K.calido3); poly([w, s, ap], K.calido2); poly([s, e, ap], K.calido2); poly([s, e, ap], K.linea);
-    ctx.fillStyle = K.calido1; ctx.beginPath(); ctx.arc(ap[0], ap[1] - 3, 3, 0, Math.PI * 2); ctx.fill();
-    pill("Quiosco", ap[0], ap[1] - 16, K.fondo, K.texto, K.fRotulo);
-  }
-  function cart() {
-    const [cx, cy] = iso(CART[0], CART[1]);
-    shadow(cx, cy - 2, 20, 8);
-    ctx.fillStyle = K.calido3; ctx.fillRect(cx - 15, cy - 22, 30, 14);
-    ctx.fillStyle = K.calido2; ctx.fillRect(cx - 16, cy - 25, 32, 4);
-    ctx.fillStyle = K.texto; ctx.fillRect(cx - 11, cy - 19, 22, 6);
-    ctx.fillStyle = K.tinta; [-9, 9].forEach(d => { ctx.beginPath(); ctx.arc(cx + d, cy - 6, 4, 0, Math.PI * 2); ctx.fill(); });
-    ctx.fillStyle = K.piedra4; ctx.fillRect(cx - 1, cy - 50, 2, 26);
-    for (let i = 0; i < 6; i++) {
-      const a0 = Math.PI + i * Math.PI / 6;
-      ctx.fillStyle = i % 2 ? K.texto : K.calido2; ctx.beginPath(); ctx.moveTo(cx, cy - 46); ctx.ellipse(cx, cy - 46, 26, 13, 0, a0, a0 + Math.PI / 6); ctx.closePath(); ctx.fill();
+  // El suelo completo se dibuja UNA vez en un lienzo aparte (2048 x 1024): baldosas, soleras, tinte y borde de cada zona, líneas de la cancha,
+  // mantas y la luz de los faroles en el piso. En cada cuadro solo se copia el rectángulo visible.
+  const GX = N * TW / 2, GY = TH / 2;
+  let suelo = null, lagunaB = null;
+  const LAG = { x: (4 - 20) * TW / 2 - TW / 2, y: (4 + 19) * TH / 2 - TH / 2, w: TW * 2, h: TH * 2 }; // rectángulo de la laguna, en coordenadas del mundo
+  function paintGround(c, cuadro) {
+    c.width = N * TW; c.height = N * TH;
+    const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    const P = (x, y) => [GX + (x - y) * TW / 2, GY + (x + y) * TH / 2];
+    const pieza = (n, x, y) => { const im = ESC[n]; if (!im) return false; const [cx, cy] = P(x, y); g.drawImage(im, cx - TW / 2, cy - TH / 2); return true; };
+    const rombo = (x0, y0, x1, y1) => { g.beginPath(); [[x0 - .5, y0 - .5], [x1 + .5, y0 - .5], [x1 + .5, y1 + .5], [x0 - .5, y1 + .5]].forEach(([a, b], i) => { const [px, py] = P(a, b); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath(); };
+    for (let s = 0; s < 2 * N - 1; s++) for (let x = Math.max(0, s - N + 1); x <= Math.min(N - 1, s); x++) { // de atrás hacia adelante: las baldosas se solapan
+      const y = s - x, m = MAT[y][x];
+      if (!pieza(tileName(x, y, cuadro), x, y)) { rombo(x, y, x, y); g.fillStyle = MATK[m]; g.fill(); }
+      if (blando(m)) { // solera en cada lado del pasto que toca pavimento o agua
+        const L = new Set([["se", 1, 0], ["no", -1, 0], ["so", 0, 1], ["ne", 0, -1]].filter(([, dx, dy]) => !blando(mat(x + dx, y + dy))).map(l => l[0]));
+        [["n", "ne", "no"], ["s", "se", "so"], ["e", "ne", "se"], ["o", "no", "so"]].forEach(([e, a, b]) => { if (L.has(a) && L.has(b) && pieza("solera-esquina-" + e, x, y)) { L.delete(a); L.delete(b); } });
+        L.forEach(l => pieza("solera-" + l, x, y));
+      }
+      if (MANTAS.includes(x + "," + y)) pieza("manta", x, y);
     }
-    pill("Sopaipillas", cx, cy - 70, K.fondo, K.texto, K.fRotulo);
+    ZONES.forEach(z => { // el color de la zona sigue en su suelo: tinte parejo y borde
+      if (z.kind === "juego") for (let x = z.x0; x <= z.x1; x++) { rombo(x, z.y0, x, z.y1); g.fillStyle = alfa(z.color, x % 2 ? .3 : .12); g.fill(); } // franjas de la cancha
+      else { rombo(z.x0, z.y0, z.x1, z.y1); g.fillStyle = alfa(z.color, .26); g.fill(); g.strokeStyle = alfa(z.color, .8); g.lineWidth = 2; g.stroke(); }
+    });
+    // líneas de tiza de la cancha (las mismas medidas con las que rebota la pelota)
+    const seg = (x0, y0, x1, y1) => { const [a, b] = P(x0, y0), [c2, d] = P(x1, y1); g.moveTo(a, b); g.lineTo(c2, d); };
+    const l = CANCHA.x0 - .5, r = CANCHA.x1 + .5, t = CANCHA.y0 - .5, b = CANCHA.y1 + .5;
+    g.strokeStyle = K.tiza; g.lineWidth = 1.5; g.beginPath();
+    seg(l, t, r, t); seg(r, t, r, b); seg(r, b, l, b); seg(l, b, l, t); seg(MX, t, MX, b);
+    seg(l, MY - 1.6, l + 1.4, MY - 1.6); seg(l + 1.4, MY - 1.6, l + 1.4, MY + 1.6); seg(l + 1.4, MY + 1.6, l, MY + 1.6);
+    seg(r, MY - 1.6, r - 1.4, MY - 1.6); seg(r - 1.4, MY - 1.6, r - 1.4, MY + 1.6); seg(r - 1.4, MY + 1.6, r, MY + 1.6);
+    g.stroke();
+    const [mx, my] = P(MX, MY); g.beginPath(); g.ellipse(mx, my, 1.2 * TW / Math.SQRT2, 1.2 * TH / Math.SQRT2, 0, 0, Math.PI * 2); g.stroke();
+    // luz en el piso: anillos de borde duro bajo cada farol y, si el evento está en vivo, frente al escenario
+    g.globalCompositeOperation = "lighter";
+    LAMPS.forEach(k => { const [x, y] = at(k), [cx, cy] = P(x, y); g.drawImage(glow(90, K.farol, .2), cx - 90, cy - 45, 180, 90); });
+    if (ZONES[0].status === "En vivo") { const [cx, cy] = P(7.5, 5); g.drawImage(glow(90, K.farol, .2), cx - 170, cy - 85, 340, 170); }
+    g.globalCompositeOperation = "source-over";
   }
-  function goalFrame(side) { // side -1: arco en x0, +1: arco en x1
-    const gx = side < 0 ? CANCHA.x0 - .5 : CANCHA.x1 + .5, back = gx + side * .6, h = 20;
-    const A = iso(gx, MY - 1.1), B = iso(gx, MY + 1.1), A2 = iso(back, MY - 1.1), B2 = iso(back, MY + 1.1);
-    ctx.strokeStyle = K.tizaSuave; ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = 0; i <= 4; i++) { const px = A2[0] + (B2[0] - A2[0]) * i / 4, py = A2[1] + (B2[1] - A2[1]) * i / 4; ctx.moveTo(px, py); ctx.lineTo(px, py - h); }
-    ctx.moveTo(A2[0], A2[1] - h); ctx.lineTo(B2[0], B2[1] - h); ctx.moveTo(A[0], A[1] - h); ctx.lineTo(A2[0], A2[1] - h); ctx.moveTo(B[0], B[1] - h); ctx.lineTo(B2[0], B2[1] - h);
-    ctx.stroke();
-    ctx.strokeStyle = K.texto; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(A[0], A[1] - h); ctx.lineTo(B[0], B[1] - h); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  function buildGround() {
+    suelo = suelo || document.createElement("canvas"); paintGround(suelo, 0);
+    const otro = document.createElement("canvas"); paintGround(otro, 1); // segundo cuadro del agua: se guarda solo el recorte de la laguna
+    lagunaB = document.createElement("canvas"); lagunaB.width = LAG.w; lagunaB.height = LAG.h;
+    lagunaB.getContext("2d").drawImage(otro, LAG.x + GX, LAG.y + GY, LAG.w, LAG.h, 0, 0, LAG.w, LAG.h);
+    otro.width = otro.height = 0;
+  }
+  function drawGround() { // copia solo lo visible del suelo ya pintado
+    const vx = GX - camX, vy = GY - camY, sx = Math.max(0, Math.floor(vx)), sy = Math.max(0, Math.floor(vy));
+    const ex = Math.min(suelo.width, Math.ceil(vx + W / Z)), ey = Math.min(suelo.height, Math.ceil(vy + H / Z));
+    if (ex <= sx || ey <= sy) return;
+    ctx.drawImage(suelo, sx, sy, ex - sx, ey - sy, sx - vx, sy - vy, ex - sx, ey - sy);
+    if (!REDUCED && Math.floor(now() / 700) % 2) ctx.drawImage(lagunaB, LAG.x + camX, LAG.y + camY);
+  }
+  // Objetos fijos: se arman una vez, ordenados por profundidad. Los que ocupan más de una baldosa se cortan en franjas verticales de media
+  // baldosa; cada franja toma la profundidad de la baldosa del frente en esa columna, así una persona detrás queda tapada y delante tapa.
+  let OBJ = [];
+  const volteadas = new Map();
+  function voltear(im) {
+    if (volteadas.has(im)) return volteadas.get(im);
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const g = c.getContext("2d"); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(im, 0, 0);
+    volteadas.set(im, c); return c;
+  }
+  function farolCompuesto() { // el farol con su halo de anillos, en un solo lienzo
+    const im = ESC["farol-encendido"]; if (!im) return null;
+    const c = document.createElement("canvas"); c.width = 40; c.height = 100; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+    g.drawImage(glow(18, K.calido1, .7), 2, 1, 36, 36); g.drawImage(im, 4, 4); return c;
+  }
+  function arcoConQr() { // el arco mira a la entrada (volteado) y su marco lleva un QR de adorno: es un dibujo, no se escanea
+    const im = ESC["arco-entrada"]; if (!im) return null;
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d");
+    g.drawImage(voltear(im), 0, 0); g.fillStyle = K.tinta;
+    const ox = 6, oy = 46, n = 12;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const f = [[0, 0], [n - 4, 0], [0, n - 4]].find(([a, b]) => x >= a && x < a + 4 && y >= b && y < b + 4); // tres esquinas de guía
+      if (f ? x === f[0] || x === f[0] + 3 || y === f[1] || y === f[1] + 3 : hash(x, y, 9) < .5) g.fillRect(ox + x * 2, oy + y * 2, 2, 2);
+    }
+    return c;
+  }
+  function buildScene() {
+    buildGround(); mmBase = null; OBJ = [];
+    const im = n => ESC[n] || null;
+    const vivo = enVivo();
+    const fuente = [1, 2, 3].map(i => im("fuente-" + i)), perro = [im("perro-1"), im("perro-2")];
+    const salaC = im("sala-cerrada") && voltear(im("sala-cerrada")), salaA = im("sala-abierta") && voltear(im("sala-abierta"));
+    const propias = { // piezas que cambian con el estado o por cuadros
+      fuente: { im: fuente[0], sel: () => fuente[REDUCED ? 0 : Math.floor(now() / 280) % 3] || fuente[0] },
+      perro: { im: perro[0], sel: () => perro[REDUCED ? 0 : Math.floor(now() / 420) % 2] || perro[0] },
+      escenario: { im: im(vivo ? "escenario-vivo" : "escenario-apagado") },
+      sala: { im: salaC, sel: () => (levelOf(me) < ZONES[3].need ? salaC : salaA) || salaC, yaVolteada: true },
+      "arco-entrada": { im: arcoConQr(), yaVolteada: true },
+      farol: { im: farolCompuesto() },
+    };
+    function add(k, x, y, a = 1, b = 1, o = {}) {
+      const p = propias[k] || { im: im(k) }; let pic = p.im; if (!pic) return;
+      if (o.flip && !p.yaVolteada) pic = voltear(pic);
+      const w = pic.width, h = pic.height, an = ANCLA[k], ax = o.flip ? w - an[0] : an[0];
+      const tx = x + (a - 1) / 2, ty = y + (b - 1) / 2, L = Math.round((tx - ty) * TW / 2 - ax), T = Math.round((tx + ty) * TH / 2 - an[1]);
+      if (a + b === 2 || o.d !== undefined) { OBJ.push({ im: pic, sel: p.sel, x: L, y: T, sx: 0, sw: w, h, d: o.d !== undefined ? o.d : x + y }); return; }
+      const x1 = x + a - 1, y1 = y + b - 1, F = u => { u = Math.max(x - y1, Math.min(x1 - y, u)); return u <= x1 - y1 ? u + 2 * y1 : 2 * x1 - u; }; // profundidad de la baldosa del frente
+      for (let xa = L; xa < L + w;) {
+        const col = Math.floor(xa / (TW / 2)), xb = Math.min(L + w, (col + 1) * TW / 2);
+        OBJ.push({ im: pic, sel: p.sel, x: xa, y: T, sx: xa - L, sw: xb - xa, h, d: Math.max(F(col), F(col + 1)) }); xa = xb;
+      }
+    }
+    MUEBLES.forEach(([k, x, y, a, b, o]) => add(k, x, y, a, b, k === "bancas-l" ? { d: x + y + .9 } : o)); // la banca en L va detrás de quien se sienta en ella
+    if (im("pelota")) OBJ.push({ im: im("pelota"), x: (7 - 18) * TW / 2 + 12, y: (7 + 18) * TH / 2 - 4, sx: 0, sw: 16, h: 16, d: 25.02 }); // pelota de adorno junto al perro
+    BANCAS.forEach(([x, y, v]) => add("banca", x, y, 1, 1, { flip: !!v, d: x + y - .05 }));
+    TREES.forEach(k => { const [x, y] = at(k); add("arbol", x, y, 1, 1, { flip: hash(x, y, 4) < .5 }); });
+    LAMPS.forEach(k => { const [x, y] = at(k); add("farol", x, y); });
+    if (im("guirnalda") && propias.farol.im) GUIRNALDAS.forEach(([x, y]) => OBJ.push({ im: im("guirnalda"), x: (x - y) * TW / 2, y: (x + y) * TH / 2 - 90, sx: 0, sw: 128, h: 32, d: x + y + .02 }));
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (arboleda(x, y)) { if ((x + y) % 2 === 0) add("arbol", x, y, 1, 1, { flip: hash(x, y, 4) < .5 }); }
+      else if (cierre(x, y)) { if (x === 31) add("reja", x, y, 1, 1, { flip: true }); else if (y === 31) add("reja", x, y); else add("seto", x, y); }
+    }
+    PUESTOS.forEach(s => { const sl = SLOTS[s.slot]; if (sl) OBJ.push({ im: puestoImg(s), x: (sl[0] - sl[1]) * TW / 2 - 32, y: (sl[0] + sl[1]) * TH / 2 - 80, sx: 0, sw: 64, h: 96, d: sl[0] + sl[1] }); });
+    OBJ.sort((p, q) => p.d - q.d);
+  }
+  Promise.all(PIEZAS.map(n => new Promise(res => { const i = new Image(); i.onload = () => { ESC[n] = i; res(); }; i.onerror = res; i.src = "../img/escenario/" + n + ".png"; }))).then(buildScene);
+
+  let rayNext = 0, rayDone = 0, rayTile = "";
+  function rayuelaChalk() { // misma disposición de siempre (ocho casillas en fila), con las tizas de colores de la pieza
+    RAYUELA.forEach(([x, y], i) => {
+      const [cx, cy] = iso(x, y); if (!onScreen(cx, cy)) return;
+      ctx.beginPath(); ctx.moveTo(cx, cy - TH * .36); ctx.lineTo(cx + TW * .36, cy); ctx.lineTo(cx, cy + TH * .36); ctx.lineTo(cx - TW * .36, cy); ctx.closePath();
+      if (i === rayNext && rayNext > 0) { ctx.fillStyle = K.luzPiso; ctx.fill(); }
+      ctx.strokeStyle = K.tiza; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = TIZAS[i % TIZAS.length]; ctx.fillRect(Math.round(cx) - 9, Math.round(cy) - 1, 2, 2); ctx.fillRect(Math.round(cx) + 7, Math.round(cy) - 1, 2, 2);
+      ctx.font = K.fNum; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), cx, cy + 1);
+    });
+    const [x, y] = RAYUELA[RAYUELA.length - 1], [cx, cy] = iso(x - 1, y);
+    if (onScreen(cx, cy)) pill("Rayuela · cielo", cx, cy - 6, K.fondo, K.texto);
+  }
+  // Luciérnagas del Prado: pocas, de un pixel doble, que se mueven y parpadean por pasos (nada de movimiento suave).
+  const BICHOS = [[3, 10], [6, 10], [9, 12], [4, 13], [8, 14], [5, 21], [8, 18], [10, 21]];
+  function luciernagas() {
+    const paso = REDUCED ? 0 : Math.floor(now() / 450);
+    BICHOS.forEach(([x, y], i) => {
+      if ((paso + i * 3) % 7 > 4) return; // apagada a ratos
+      const ang = paso * .5 + i * 2.1, [cx, cy] = iso(x + Math.cos(ang) * .7, y + Math.sin(ang * 1.3) * .7); if (!onScreen(cx, cy, 8)) return;
+      const X = Math.round(cx), Y = Math.round(cy) - 12 - (paso + i) % 3 * 4;
+      ctx.fillStyle = K.luzHoja; ctx.fillRect(X - 2, Y - 2, 6, 6); ctx.fillStyle = K.calido1; ctx.fillRect(X, Y, 2, 2);
+    });
   }
 
   // ---------- juegos: pelota, estrellas, rayuela ----------
@@ -597,8 +696,11 @@
   function drawBall() {
     const [cx, cy] = iso(ball.x, ball.y), by = cy - 5;
     shadow(cx, cy, 6, 3);
-    ctx.fillStyle = K.texto; ctx.beginPath(); ctx.arc(cx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = K.tinta; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = K.tinta; ctx.beginPath(); ctx.arc(cx + Math.cos(ball.spin) * 2, by + Math.sin(ball.spin) * 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    if (ESC.pelota) ctx.drawImage(ESC.pelota, Math.round(cx) - 8, Math.round(cy) - 13); // la pieza; si no cargó, el círculo de siempre
+    else {
+      ctx.fillStyle = K.texto; ctx.beginPath(); ctx.arc(cx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = K.tinta; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = K.tinta; ctx.beginPath(); ctx.arc(cx + Math.cos(ball.spin) * 2, by + Math.sin(ball.spin) * 1.5, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
     ball._sx = cx; ball._sy = by;
   }
   function spawnStar() {
@@ -668,7 +770,9 @@
     const g = c.getContext("2d"), k = MM.w / (N * TW), hw = TW / 2 * k, hh = TH / 2 * k; g.scale(2, 2);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const [px, py] = mmPos(x, y), z = zoneAt(x, y), key = x + "," + y;
-      g.fillStyle = TREES.includes(key) ? K.pasto3 : Math.abs(x - C + .5) < 1 && Math.abs(y - C + .5) < 1 ? K.piedra4 : z ? z.color : isPath(x, y) ? K.piedra3 : K.pasto1;
+      const m = MAT[y][x]; // materiales del plano: agua, zonas, senderos por material, pasto, arboleda y seto
+      g.fillStyle = Math.abs(x - C + .5) < 1 && Math.abs(y - C + .5) < 1 || m === "agua" ? K.agua2 : z ? z.color : TREE_SET.has(key) ? K.pasto3 : arboleda(x, y) || cierre(x, y) ? K.seto
+        : m === "losa" ? K.piedra3 : m === "adoquin" ? K.piedra4 : m === "gravilla" ? K.gravilla : m === "madera" ? K.madera : m === "prado" ? K.pasto2 : K.pasto1;
       g.beginPath(); g.moveTo(px, py - hh); g.lineTo(px + hw, py); g.lineTo(px, py + hh); g.lineTo(px - hw, py); g.closePath(); g.fill();
     }
     mmBase = c;
@@ -709,36 +813,47 @@
   function draw() {
     ctx.setTransform(DPR * Z, 0, 0, DPR * Z, 0, 0);
     ctx.clearRect(0, 0, W / Z, H / Z);
+    ctx.imageSmoothingEnabled = false;
     const tx = W / Z / 2 - (me.x - me.y) * TW / 2, ty = H / Z / 2 - (me.x + me.y) * TH / 2 + 20;
-    if (!camReady) { camX = tx; camY = ty; camReady = true; }
-    camX += (tx - camX) * 0.12; camY += (ty - camY) * 0.12;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const [cx, cy] = iso(x, y); if (!onScreen(cx, cy, TW)) continue;
-      const z = zoneAt(x, y), [fill, stroke] = tileColor(x, y);
-      diamond(x, y, fill, stroke);
-      if (z && z.kind !== "juego") { ctx.globalAlpha = .22; diamond(x, y, z.color); ctx.globalAlpha = 1; }
-      const m = mural.get(x + "," + y); if (m && z?.kind === "mural") { ctx.globalAlpha = .9; diamond(x, y, m); ctx.globalAlpha = 1; }
-      if (z?.kind === "sala" && levelOf(me) < z.need && (x === z.x0 || y === z.y0)) diamond(x, y, K.cerrada);
-      if (!z && !isPath(x, y) && !BLOCK.has(x + "," + y) && hash(x, y, 2) < .12) flowers(cx, cy, x, y);
+    if (!camReady) { camFX = tx; camFY = ty; camReady = true; }
+    camFX += (tx - camFX) * 0.12; camFY += (ty - camFY) * 0.12;
+    const q = Z * DPR; camX = Math.round(camFX * q) / q; camY = Math.round(camFY * q) / q; // la cámara cae en pixeles enteros de pantalla: el pixel art no tiembla
+    if (!suelo) buildGround(); // antes de que carguen las piezas: suelo de colores planos
+    drawGround();
+    mural.forEach((m, k) => { const [x, y] = at(k), [cx, cy] = iso(x, y); if (onScreen(cx, cy, TW) && zoneAt(x, y)?.kind === "mural") { ctx.globalAlpha = .9; diamond(x, y, m); ctx.globalAlpha = 1; } });
+    const sala = ZONES[3];
+    if (levelOf(me) < sala.need) for (let y = sala.y0 + 2; y <= sala.y1; y++) for (let x = sala.x0; x <= sala.x1; x++) { // patio de la sala cerrada: cordón en su borde
+      if (x !== sala.x0 && x !== sala.x1 && y !== sala.y1) continue;
+      const [cx, cy] = iso(x, y); if (onScreen(cx, cy, TW)) diamond(x, y, K.cerrada);
     }
-    pitchLines(); rayuelaChalk();
-    ctx.globalCompositeOperation = "lighter"; LAMPS.forEach(lampGlow); ctx.globalCompositeOperation = "source-over";
-    // cosas ordenadas de atrás hacia adelante
+    rayuelaChalk();
+    // cosas ordenadas de atrás hacia adelante: lo que se mueve se intercala con los objetos fijos, que ya vienen ordenados
     const items = [];
     const push = (x, y, d, f) => { const [cx, cy] = iso(x, y); if (onScreen(cx, cy, 140)) items.push({ d, f }); };
-    TREES.forEach(k => { const [x, y] = at(k); push(x, y, x + y, () => tree(k)); });
-    BENCHES.forEach(k => { const [x, y] = at(k); push(x, y, x + y - .05, () => bench(k)); });
-    LAMPS.forEach(k => { const [x, y] = at(k); push(x, y, x + y, () => lamp(k)); });
-    push(C, C, 2 * C, fountain);
-    push(QUIOSCO.x0 + .5, QUIOSCO.y0 + .5, QUIOSCO.x0 + QUIOSCO.y0 + 2.5, quiosco);
-    push(CART[0], CART[1], CART[0] + CART[1], cart);
-    push(CANCHA.x0 - .5, MY, CANCHA.x0 - .5 + MY - 1.2, () => goalFrame(-1));
-    push(CANCHA.x1 + .5, MY, CANCHA.x1 + .5 + MY + 1.2, () => goalFrame(1));
     stars.forEach(s => push(s.x, s.y, s.x + s.y, () => drawStar(s)));
     push(ball.x, ball.y, ball.x + ball.y, drawBall);
     everyone().forEach(a => items.push({ d: a.x + a.y + 0.01, f: () => avatar(a) }));
-    items.sort((a, b) => a.d - b.d).forEach(i => i.f());
-    // carteles de las zonas
+    items.sort((a, b) => a.d - b.d);
+    const vx0 = -camX, vy0 = -camY, vx1 = vx0 + W / Z, vy1 = vy0 + H / Z;
+    let j = 0;
+    for (let i = 0; i < OBJ.length; i++) {
+      const o = OBJ[i];
+      while (j < items.length && items[j].d < o.d) items[j++].f();
+      if (o.x + o.sx + o.sw < vx0 || o.x > vx1 || o.y + o.h < vy0 || o.y > vy1) continue;
+      ctx.drawImage(o.sel ? o.sel() : o.im, o.sx, 0, o.sw, o.h, o.x + camX, o.y + camY, o.sw, o.h);
+    }
+    while (j < items.length) items[j++].f();
+    luciernagas();
+    // rótulos de la fuente y de la comida, y carteles de las zonas
+    const rotulo = (texto, x, y, alto) => { const [cx, cy] = iso(x, y); if (onScreen(cx, cy, 160)) pill(texto, cx, cy - alto, K.fondo, K.texto, K.fRotulo); };
+    rotulo(window.TOUCHGRASS.nombre, C - .5, C - .5, 84); rotulo("Quiosco", QUIOSCO.x0 + .5, QUIOSCO.y0 + .5, 126); rotulo("Sopaipillas", CART[0] - .5, CART[1], 80);
+    PUESTOS.forEach(s => { // nombre del puesto y "busca equipo" sobre el toldo, solo los cercanos para no tapar la plaza
+      const sl = SLOTS[s.slot]; if (!sl || Math.hypot(sl[0] - me.x, sl[1] - me.y) > 7) return;
+      const [cx, cy] = iso(sl[0], sl[1]); if (!onScreen(cx, cy, 120)) return;
+      pill(s.nombre, cx, cy - 86, s.mio ? K.farol : K.fondo, s.mio ? K.tinta : K.texto, K.fEtq);
+      if (s.busca) pill("Busca equipo", cx, cy - 68, K.coral, K.tinta, K.fEtq);
+    });
+    if (enVivo()) FERIA.finalistas.map(puestoPorId).filter(Boolean).forEach((s, i) => { const [cx, cy] = iso(4, 5); if (onScreen(cx, cy, 200)) pill((i + 1) + ". " + s.nombre, cx, cy - 150 + i * 18, K.vivo, K.tinta, K.fEtq); });
     const ppl = everyone();
     ZONES.forEach(z => {
       const [cx, cy] = iso((z.x0 + z.x1) / 2, z.y0 - 0.6); if (!onScreen(cx, cy, 160)) return;
@@ -791,10 +906,11 @@
     const old = ZONES.find(q => q.id === me.zone);
     if (old?.id === "taller" && checkedIn) log(`Saliste de ${old.name}`);
     me.zone = id;
-    if (z?.id === "taller") { if (!signedIn) openSignIn("Para hacer check-in primero crea tu cuenta."); else openDoor(z); }
-    else if (z?.kind === "evento") toast(`${z.name} todavía no empieza. El check-in abre el día del evento.`);
-    else if (z?.kind === "mural") toast("Mural del Chapter: toca una baldosa para pintarla.");
-    else if (z?.kind === "sala") toast("Entraste a la Sala builders.");
+    if (z?.id === "taller") openNoche();
+    else if (z?.kind === "feria") toast("Feria de proyectos: acércate a un puesto para ver la idea, probarla y opinar.");
+    else if (z?.kind === "evento") toast(`${z.name} todavía no empieza.`);
+    else if (z?.kind === "mural") toast("Mural de la comunidad: toca una baldosa para pintarla.");
+    else if (z?.kind === "sala") toast("Entraste a la Sala de reuniones.");
     else if (z?.kind === "juego") toast("Cancha: camina contra la pelota para patearla y métela en un arco.");
     sendPresence(); renderPanels();
   }
@@ -844,6 +960,7 @@
     const tol = e.pointerType === "touch" ? 10 / Z : 0; // el dedo es menos preciso que el mouse
     const hit = everyone().filter(a => !a.isMe && a._sx !== undefined && Math.abs(a._sx - px) < 13 + tol && py > a._sy - 62 - tol && py < a._sy + 4 + tol);
     if (hit.length) { openPerson(hit[hit.length - 1]); return; }
+    const st = puestoEn(px, py, tol); if (st) { tocarPuesto(st); return; }
     $("card").hidden = true;
     if (ball._sx !== undefined && Math.hypot(ball._sx - px, ball._sy - py) < 10 + tol * 1.5) { goNear(Math.round(ball.x), Math.round(ball.y)); return; }
     const [gx, gy] = pickGrid(px, py);
@@ -891,7 +1008,7 @@
   $("say").addEventListener("keydown", e => { if (e.key === "Escape") closeChat(); });
 
   // Hoja de paneles (celular): la barra de abajo abre "Juntos ahora", "Mi perfil" o "En la red".
-  const SHEET_TITLES = { juntos: "Juntos ahora", perfil: "Mi perfil", log: "En la red" };
+  const SHEET_TITLES = { feria: "Feria de proyectos", juntos: "Juntos ahora", perfil: "Mi perfil", log: "En la red" };
   function openSheet(name) {
     $("t-" + name).click(); $("sheet-title").textContent = SHEET_TITLES[name];
     $("sheet").classList.add("open"); $("card").hidden = true; closeChat();
@@ -913,7 +1030,7 @@
     const color = paintIdx; enRed("Baldosa del mural", () => RED.pintar(x, y, color));
   }
 
-  function card(build) { closeSheet(); closeChat(); const c = $("card"); c.replaceChildren(); build(c); c.hidden = false; c.scrollTop = 0; }
+  function card(build) { closeSheet(); closeChat(); const c = $("card"); c.replaceChildren(); c.dataset.ficha = ""; build(c); c.hidden = false; c.scrollTop = 0; }
   function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function tagList(p, mio) { // rótulo + chips de la marca: ofrezco relleno, busco con borde (coral, lo social)
     const t = el("div", null, "tags");
@@ -922,6 +1039,405 @@
     fila(mio ? "Busco" : "Busca", p?.busco || [], "chip");
     return t;
   }
+  // ---------- Feria de proyectos: puestos, opiniones firmadas, avances y noche de feria ----------
+  // Cada puesto es algo que alguien está construyendo. Una opinión por cuenta; el builder marca las útiles y cuenta qué hizo.
+  // Todo se intenta firmar en testnet (js/red.js); si el contrato desplegado aún no tiene la función, queda en modo local y se dice.
+  const ETAPAS = ["Idea", "Prototipo", "Demo", "Testnet"];
+  const DIA = 864e5;
+  const GENTE = [ // cuentas de ejemplo en testnet (las del despliegue demo)
+    "GAY7MZHXAFSXYK7GATRGX3UTJ5XE6VIUQ6UA5D6YPIWCYJ6YJDL6EZAG", "GDBAZG6UMVSXOEEPGKAQCQ7AIYZPUCQMAMT3IUKMJMQI3W7AKQB7HFQ2",
+    "GC4WPLYNZZ3T5SVYJ44PKNHX2BXOQC4UHIXMTI7GZ4HD4LWBVD43PNTB", "GAMCEUDJY3EASQOUVQ6GBHRY5AA2B7P36ECAY3FPVBKTJ54DRQ6UC2KZ",
+    "GCWAAXDWDK2J5YPW7VE5HW6MYCKSTDCZRUV7RYZFZX6C5KAU6RYR27GL",
+  ];
+  const STALL_COLORS = [K.calido1, K.pasto3, K.coral, K.piedra4, K.calido2, K.zMural, K.zSala];
+  const abrev = g => g && g[0] === "G" && g.length > 20 ? "G…" + g.slice(-4) : "tu cuenta (local)";
+  const fechaCorta = ms => new Date(ms).toLocaleDateString("es-CL", { day: "numeric", month: "short" });
+  const txUrl = h => (RED && RED.cfg ? RED.cfg.explorador : "https://stellar.expert/explorer/testnet") + "/tx/" + h;
+  function semilla() {
+    const t = Date.now(), A = (d, nota) => ({ nota, fecha: t - d * DIA, ejemplo: true });
+    const O = (g, d, texto, que) => ({ autor: GENTE[g], texto, fecha: t - d * DIA, util: !!que, que_hice: que || "", ejemplo: true });
+    const P = (id, nombre, idea, etapa, busca, buscaQue, builderNombre, g, avances, opiniones) =>
+      ({ id, slot: id - 1, chainId: null, nombre, idea, etapa, busca, buscaQue, builder: GENTE[g], builderNombre, mio: false, ejemplo: true, avances, opiniones });
+    return [
+      P(1, "Fomento UF", "Oráculo en Soroban que publica el valor diario de la UF, para que apps chilenas cobren arriendos y cuotas en UF sin planillas.", 3, true, "Frontend", "Matías", 4,
+        [A(12, "Primer contrato en testnet con la UF del día"), A(7, "Una app de ejemplo lee el valor"), A(3, "Dos fuentes firmadas para no depender de una sola"), A(1, "Demo: cuota de arriendo en UF")],
+        [O(0, 6, "¿Qué pasa si la fuente no publica un día? Guardaría el último valor con su fecha.", "Agregué el último valor válido con fecha; la app avisa si tiene más de un día"),
+         O(1, 2, "Me costó entender qué es la UF en el demo: pon el monto en pesos al lado.", "")]),
+      P(2, "Vuelto", "Pagos con QR para ferias libres: el casero cobra en pesos digitales desde el celular y ve el total del día.", 1, true, "Diseño", "Fernanda", 1,
+        [A(9, "Maqueta en papel probada con 3 caseros de la feria"), A(2, "Prototipo que genera el QR y confirma el pago en testnet")],
+        [O(2, 8, "El casero no quiere ver \"USDC\": muéstrale pesos y listo.", "Toda la pantalla quedó en pesos; USDC solo en el detalle"),
+         O(3, 1, "El QR debería funcionar con mala señal, en la feria se cae el 4G.", "")]),
+      P(3, "Remesa Clara", "Enviar plata a la familia en Perú y Venezuela con anclas de Stellar, mostrando el costo total antes de mandar.", 2, false, "", "Camila", 2,
+        [A(20, "Cotización con dos anclas"), A(11, "Envío de punta a punta en testnet"), A(4, "Costo total en una sola línea")],
+        [O(0, 10, "Compáralo con lo que cobra la casa de cambio de la esquina, eso convence.", "Agregué la comparación con una casa de cambio típica"),
+         O(1, 3, "¿Cómo retira la familia si no tiene cuenta en el banco?", ""), O(2, 1, "Muy claro el costo. Falta cuánto demora en llegar.", "")]),
+      P(4, "Boleta Abierta", "Boletas de pymes con un sello en Stellar para que el cliente compruebe que son reales sin entrar al SII.", 0, true, "Backend y legal", "Joaquín", 3,
+        [A(5, "Entrevisté a 4 pymes: el cliente desconfía de la boleta que le llega por WhatsApp")],
+        [O(3, 4, "Habla con un contador antes de construir: quizás el SII ya resuelve parte de esto.", "")]),
+      P(5, "Huerta Común", "Horas de trabajo en huertas comunitarias de Valparaíso, registradas como puntos que se canjean por cosecha.", 1, false, "", "Sofía", 0,
+        [A(15, "Registro de horas en una planilla compartida"), A(6, "Los puntos se emiten como un activo en testnet")],
+        [O(2, 5, "Que el encargado de la huerta apruebe las horas, si no se inflan.", "Ahora cada hora la aprueba el encargado con su firma")]),
+    ];
+  }
+  const CLAVE_FERIA = "touchgrass-feria-v1";
+  let FERIA = null, feriaVer = 0, repRed = null;
+  try { FERIA = JSON.parse(localStorage.getItem(CLAVE_FERIA) || "null"); } catch (e) {}
+  if (!FERIA || !Array.isArray(FERIA.puestos) || !FERIA.puestos.length) FERIA = { puestos: semilla(), utiles: 0, voto: null, votoItem: null, forzada: false, finalistas: [1, 3, 2], votos: { 1: 14, 3: 11, 2: 9 } };
+  const PUESTOS = FERIA.puestos;
+  PUESTOS.forEach(s => [s, ...s.avances, ...s.opiniones, ...s.opiniones.map(o => o.marca || {})].forEach(i => { if (i.red === "enviando") i.red = "local"; }));
+  me.utiles = FERIA.utiles || 0;
+  const NOCHE = { dia: 4, desde: 19, hasta: 21, chainId: null, votosRed: null }; // jueves de 19:00 a 21:00
+  const feriaRed = { ok: null, motivo: "" };
+  const puestoPorId = id => PUESTOS.find(s => s.id === id);
+  function guardarFeria() { FERIA.utiles = me.utiles; feriaVer++; try { localStorage.setItem(CLAVE_FERIA, JSON.stringify(FERIA)); } catch (e) {} }
+  function enVivo() { if (FERIA && FERIA.forzada) return true; const d = new Date(); return d.getDay() === NOCHE.dia && d.getHours() >= NOCHE.desde && d.getHours() < NOCHE.hasta; }
+  function proximaNoche() {
+    const d = new Date(); d.setHours(NOCHE.desde, 0, 0, 0);
+    let add = (NOCHE.dia - d.getDay() + 7) % 7; if (add === 0 && new Date().getHours() >= NOCHE.hasta) add = 7;
+    d.setDate(d.getDate() + add); return d;
+  }
+  function falta(ms) { const m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60; return d ? `${d} d ${h} h` : h ? `${h} h ${mi} min` : `${mi} min`; }
+  function textoCuenta() {
+    if (FERIA.forzada) return "En vivo ahora (prendida para la demo).";
+    if (enVivo()) { const f = new Date(); f.setHours(NOCHE.hasta, 0, 0, 0); return "En vivo ahora · la votación cierra en " + falta(f - Date.now()) + "."; }
+    const p = proximaNoche(); return "Se prende el " + p.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "short" }) + " a las " + NOCHE.desde + ":00 · faltan " + falta(p - Date.now()) + ".";
+  }
+  let vivoAntes = null;
+  function tickFeria() {
+    const v = enVivo();
+    ZONES[0].status = v ? "En vivo" : "Jueves " + NOCHE.desde + ":00";
+    document.querySelectorAll(".noche-cuenta").forEach(n => n.textContent = textoCuenta());
+    if (vivoAntes !== null && v !== vivoAntes) { buildSceneSiListo(); refrescarFeria(); }
+    vivoAntes = v;
+  }
+  const corto = e => { const m = String((e && e.message) || e || "error"); return /MissingValue|non-?existent|not found|WasmVm|InvalidAction|HostError|function/i.test(m) ? "el contrato desplegado aún no tiene esta función" : m.slice(0, 90); };
+  // Firma una acción en testnet y deja el estado en el propio dato: "red" + tx, o "local" + motivo.
+  function firmar(texto, item, hacer) {
+    const fin = () => { guardarFeria(); refrescarFeria(); };
+    if (!RED || !hacer) {
+      item.red = "local"; item.motivo = !RED ? "sin conexión con testnet" : "este puesto todavía no está en el contrato";
+      log(texto + " · modo local (" + item.motivo + ")"); fin(); return Promise.resolve(null);
+    }
+    item.red = "enviando"; guardarFeria();
+    const d = log(texto + ": firmando en testnet…");
+    return RED.listo.then(hacer).then(h => {
+      item.red = "red"; item.tx = h; d.lastChild.textContent = texto + " firmado en testnet · ";
+      const a = el("a", "ver transacción"); a.href = txUrl(h); a.target = "_blank"; a.rel = "noopener"; d.append(a); fin(); return h;
+    }).catch(e => { item.red = "local"; item.motivo = corto(e); d.lastChild.textContent = texto + " · modo local (" + item.motivo + ")"; fin(); return null; });
+  }
+  function sello(item) {
+    const p = el("span", null, "sello-red");
+    if (!item) return p;
+    if (item.red === "red" && item.tx) { p.append("firmado en testnet ✓ "); const a = el("a", "ver tx"); a.href = txUrl(item.tx); a.target = "_blank"; a.rel = "noopener"; p.append(a); }
+    else if (item.red === "enviando") p.textContent = "firmando en testnet…";
+    else if (item.red === "local") { p.textContent = "modo local"; if (item.motivo) p.title = item.motivo; }
+    else if (item.ejemplo) p.textContent = "ejemplo";
+    return p;
+  }
+  function refrescarFeria() {
+    renderFeria(); renderPanels.sig = null;
+    const c = $("card"), foco = document.activeElement;
+    if (c.hidden || (foco && c.contains(foco) && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName))) return; // no borra lo que estás escribiendo
+    if (c.dataset.ficha === "puesto") { const s = puestoPorId(Number(c.dataset.id)); if (s) openStall(s, true); }
+    else if (c.dataset.ficha === "noche") openNoche(true);
+  }
+  function subirUtil(s, o) {
+    const antes = levelOf(me); me.utiles++; guardarFeria();
+    const despues = levelOf(me);
+    log(`${s.builderNombre} marcó tu opinión como útil: "${o.que_hice}"`);
+    if (despues > antes) { log(`Subiste de nivel: ${LEVELS[despues]}`); toast(`¡Subiste a ${LEVELS[despues]}! Tu opinión le sirvió a ${s.nombre}.`, "social"); FX.confeti(); }
+    else toast(`A ${s.nombre} le sirvió tu opinión. +1 opinión útil.`, "social");
+    refrescarFeria();
+  }
+  const RESPUESTAS = ["Lo cambié para el próximo avance; gracias por probarlo", "Lo agregué a la lista y ya está en el prototipo", "Rehice esa pantalla con tu idea", "Hablé con dos usuarios y confirmaron lo mismo: ya está corregido"];
+
+  // ----- puestos en el lienzo -----
+  const imgPuesto = new Map();
+  function puestoImg(s) {
+    const color = s.mio ? K.farol : STALL_COLORS[s.slot % STALL_COLORS.length], k = color + s.busca + s.etapa;
+    if (imgPuesto.get(s.id)?.k === k) return imgPuesto.get(s.id).c;
+    const c = document.createElement("canvas"); c.width = 64; c.height = 96; const g = c.getContext("2d");
+    const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = K.tinta; g.lineWidth = 2; g.stroke(); };
+    g.fillStyle = K.sombra; g.beginPath(); g.ellipse(32, 82, 26, 10, 0, 0, Math.PI * 2); g.fill();
+    // postes
+    g.fillStyle = K.tinta; g.fillRect(9, 34, 3, 34); g.fillRect(52, 34, 3, 34);
+    // mesa: cubo isométrico de madera
+    poly([[8, 66], [32, 78], [32, 90], [8, 78]], K.madera); g.fillStyle = alfa(K.tinta, .35); g.fill();
+    poly([[32, 78], [56, 66], [56, 78], [32, 90]], K.madera); g.fillStyle = alfa(K.tinta, .55); g.fill();
+    poly([[32, 54], [56, 66], [32, 78], [8, 66]], K.madera);
+    // lo que se muestra en la mesa: según la etapa, una hoja (idea), una caja (prototipo), una pantalla (demo) o una pantalla con la luz de la red (testnet)
+    if (s.etapa === 0) { g.fillStyle = K.texto; g.fillRect(26, 62, 10, 7); }
+    else if (s.etapa === 1) { poly([[26, 64], [32, 61], [38, 64], [32, 67]], K.piedra4); }
+    else { g.fillStyle = K.tinta; g.fillRect(24, 54, 16, 12); g.fillStyle = s.etapa === 3 ? K.vivo : K.piedra4; g.fillRect(26, 56, 12, 8); }
+    // toldo a rayas con el color del puesto
+    g.save(); g.beginPath(); g.moveTo(32, 16); g.lineTo(62, 31); g.lineTo(32, 46); g.lineTo(2, 31); g.closePath(); g.clip();
+    for (let x = 0; x < 64; x += 8) { g.fillStyle = (x / 8) % 2 ? K.texto : color; g.fillRect(x, 10, 8, 40); }
+    g.restore(); poly([[32, 16], [62, 31], [32, 46], [2, 31]], "transparent");
+    for (let i = 0; i < 6; i++) { // faldón con festón
+      const x0 = 2 + i * 5, y0 = 31 + i * 2.5; g.fillStyle = i % 2 ? K.texto : color; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + 5, y0 + 2.5); g.lineTo(x0 + 5, y0 + 7.5); g.lineTo(x0, y0 + 5); g.fill();
+      const x1 = 32 + i * 5, y1 = 46 - i * 2.5; g.fillStyle = i % 2 ? color : K.texto; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 + 5, y1 - 2.5); g.lineTo(x1 + 5, y1 + 2.5); g.lineTo(x1, y1 + 5); g.fill();
+    }
+    if (s.busca) { g.fillStyle = K.tinta; g.fillRect(53, 4, 2, 28); g.fillStyle = K.coral; g.fillRect(55, 4, 8, 6); } // banderita coral: busca equipo
+    imgPuesto.set(s.id, { k, c }); return c;
+  }
+  function puestoEn(px, py, tol) {
+    let hit = null;
+    PUESTOS.forEach(s => { const sl = SLOTS[s.slot]; if (!sl) return; const [cx, cy] = iso(sl[0], sl[1]); if (Math.abs(px - cx) < 30 + tol && py > cy - 66 - tol && py < cy + 14 + tol) hit = s; });
+    return hit;
+  }
+  let pendiente = null, cercano = null;
+  const distPuesto = s => { const sl = SLOTS[s.slot]; return sl ? Math.max(Math.abs(me.x - sl[0]), Math.abs(me.y - sl[1])) : 99; };
+  function tocarPuesto(s) {
+    if (distPuesto(s) <= 1.6) { cercano = s; openStall(s); return; }
+    const [x, y] = SLOTS[s.slot]; pendiente = s;
+    if (!goNear(x, y + 1)) goNear(x + 1, y);
+  }
+  function puestosStep() {
+    let near = null; for (const s of PUESTOS) if (distPuesto(s) <= 1.3) { near = s; break; }
+    if (pendiente && !me.path.length) { const s = pendiente; pendiente = null; cercano = s; if (distPuesto(s) <= 2) openStall(s); return; }
+    if (near !== cercano) { cercano = near; if (near && !pendiente && !me.path.length && $("card").hidden) openStall(near); }
+  }
+
+  // ----- ficha del puesto (bottom sheet en celular) -----
+  function boton(texto, cls, fn) { const b = el("button", texto, "btn" + (cls ? " " + cls : "")); b.type = "button"; b.onclick = fn; return b; }
+  function openStall(s, keep) {
+    const top = keep ? $("card").scrollTop : 0;
+    card(c => {
+      c.dataset.ficha = "puesto"; c.dataset.id = s.id;
+      const h = el("h3", s.nombre); h.append(el("span", ETAPAS[s.etapa] || "Idea", "etq etq--nivel"));
+      if (s.busca) h.append(el("span", "Busca equipo", "etq etq--social"));
+      if (s.ejemplo) h.append(el("span", "ejemplo", "etq etq--demo"));
+      c.append(h, el("p", s.idea));
+      const quien = el("p", (s.mio ? "Tu puesto" : "Puesto de " + s.builderNombre + " · " + abrev(s.builder)) + (s.busca && s.buscaQue ? " · busca: " + s.buscaQue : ""), "muted");
+      quien.append(" "); quien.append(sello(s)); c.append(quien);
+      if (s.busca && !s.mio) c.append(el("p", "Busca equipo: si te interesa sumarte, acércate y conversa. Aquí la gente se conoce por lo que construye.", "muted"));
+      const utiles = s.opiniones.filter(o => o.util).length;
+      const hist = el("div", null, "historial"); hist.setAttribute("aria-label", "Historial del proyecto");
+      [[s.avances.length, "avances mostrados"], [s.opiniones.length, "personas opinaron"], [utiles, "cambios por opiniones"]].forEach(([n, t]) => { const b = el("div", null, "dato"); b.append(el("b", String(n), "num"), el("span", t)); hist.append(b); });
+      c.append(hist, el("p", "Este historial es la prueba de participación activa del proyecto: cuántas veces mostró avances, cuántas personas opinaron y qué cambió.", "muted"));
+      c.append(el("h4", "Avances", "rotulo"));
+      if (!s.avances.length) c.append(el("p", "Todavía no muestra avances.", "muted"));
+      const ua = el("ul", null, "plain lista-feria");
+      [...s.avances].reverse().forEach(a => { const li = el("li"); li.append(el("span", fechaCorta(a.fecha) + " · ", "muted"), document.createTextNode(a.nota + " "), sello(a)); ua.append(li); });
+      c.append(ua);
+      if (s.mio) {
+        const f = el("label", null, "campo"); f.append("Mostrar avance: ¿qué cambió desde la última vez?");
+        const inp = el("input"); inp.maxLength = 120; inp.placeholder = "Ej: ahora el QR funciona sin señal"; f.append(inp);
+        c.append(f, boton("Mostrar avance", "btn--principal", () => {
+          const nota = inp.value.trim().slice(0, 120); if (!nota) { inp.focus(); return; }
+          const a = { nota, fecha: Date.now() }; s.avances.push(a); guardarFeria(); toast("Avance publicado en tu puesto."); inp.blur();
+          firmar("Avance en " + s.nombre, a, s.chainId != null ? () => RED.mostrarAvance(s.chainId, nota) : null);
+          openStall(s, true);
+        }));
+      }
+      c.append(el("h4", "Opiniones firmadas (" + s.opiniones.length + ")", "rotulo"));
+      if (!s.opiniones.length) c.append(el("p", s.mio ? "Todavía nadie opina. Cuando alguien pase por tu puesto, su opinión aparece aquí." : "Nadie ha opinado todavía. Sé la primera persona.", "muted"));
+      const uo = el("ul", null, "plain lista-feria");
+      s.opiniones.forEach((o, i) => {
+        const li = el("li", null, "opinion" + (o.util ? " opinion--util" : ""));
+        const cab = el("div", null, "muted"); cab.append((o.mia ? "Tú · " : "") + abrev(o.autor) + " · " + fechaCorta(o.fecha) + " "); cab.append(sello(o));
+        li.append(cab, el("p", o.texto));
+        if (o.util) { const u = el("p", null, "util"); u.append(el("b", "Útil ✓ "), document.createTextNode("Qué hizo el builder: " + o.que_hice + " ")); if (o.marca) u.append(sello(o.marca)); li.append(u); }
+        else if (s.mio) {
+          const f = el("label", null, "campo"); f.append("¿Qué hiciste con esta opinión?");
+          const q = el("input"); q.maxLength = 120; q.placeholder = "Ej: cambié la pantalla a pesos"; f.append(q);
+          li.append(f, boton("Marcar útil", "btn--social", () => {
+            const que = q.value.trim().slice(0, 120); if (!que) { q.focus(); return; }
+            o.util = true; o.que_hice = que; o.marca = {}; guardarFeria(); q.blur();
+            toast(`Marcaste la opinión de ${abrev(o.autor)} como útil: sube su reputación.`, "social");
+            const idx = o.idx != null ? o.idx : i;
+            firmar("Opinión marcada como útil", o.marca, s.chainId != null ? () => RED.marcarUtil(s.chainId, idx, que) : null);
+            openStall(s, true);
+          }));
+        }
+        uo.append(li);
+      });
+      c.append(uo);
+      if (!s.mio) {
+        const ya = s.opiniones.some(o => o.mia);
+        if (ya) { const b = boton("Opinión enviada", "", null); b.disabled = true; c.append(el("p", "Ya dejaste tu opinión en este puesto. Es una por cuenta: así cada opinión pesa.", "muted"), b); }
+        else {
+          const f = el("label", null, "campo"); f.append("Tu opinión: lo probaste, ¿qué mejorarías?");
+          const ta = el("textarea"); ta.maxLength = 280; ta.rows = 3; ta.placeholder = "Concreta y amable: qué funcionó, qué no entendiste, qué cambiarías."; f.append(ta);
+          c.append(f, boton("Dejar opinión", "btn--principal", () => {
+            const texto = ta.value.trim().slice(0, 280); if (texto.length < 8) { ta.focus(); toast("Cuéntale un poco más al builder (mínimo 8 letras)."); return; }
+            dejarOpinion(s, texto); ta.blur();
+          }), el("p", "Se firma con tu cuenta: una opinión por cuenta y puesto. Si al builder le sirve, la marca como útil y sube tu reputación.", "muted"));
+        }
+      }
+      const row = el("div", null, "row");
+      if (!PUESTOS.some(p => p.mio)) row.append(boton("Abrir mi puesto", "", openAbrirPuesto));
+      row.append(boton("Cerrar", "btn--fantasma", () => $("card").hidden = true));
+      c.append(row);
+    });
+    if (keep) $("card").scrollTop = top;
+  }
+  function dejarOpinion(s, texto) {
+    const o = { autor: (RED && RED.direccion) || "", texto, fecha: Date.now(), util: false, que_hice: "", mia: true };
+    s.opiniones.push(o); guardarFeria();
+    toast("Opinión enviada. Si al builder le sirve, sube tu reputación.", "social");
+    firmar("Opinión en " + s.nombre, o, s.chainId != null ? () => RED.opinar(s.chainId, texto) : null)
+      .then(() => { if (!o.autor && RED && RED.direccion) { o.autor = RED.direccion; guardarFeria(); refrescarFeria(); } });
+    if (s.ejemplo && !s.mio) setTimeout(() => { // el builder de ejemplo responde (simulado en este navegador)
+      if (o.util) return; o.util = true; o.que_hice = RESPUESTAS[(s.id + s.opiniones.length) % RESPUESTAS.length]; o.marca = { ejemplo: true };
+      subirUtil(s, o);
+    }, 6000);
+    openStall(s, true);
+  }
+  function openAbrirPuesto() {
+    const mio = PUESTOS.find(p => p.mio); if (mio) return openStall(mio);
+    card(c => {
+      c.append(el("h3", "Abrir mi puesto"), el("p", "Muestra lo que estás construyendo, en el estado que esté. La gente pasa, lo prueba y te deja su opinión firmada; tú marcas las que te sirvieron y cuentas qué hiciste."));
+      const campo = (txt, nodo) => { const f = el("label", null, "campo"); f.append(txt, nodo); c.append(f); return nodo; };
+      const nom = campo("Nombre del proyecto", el("input")); nom.maxLength = 32; nom.placeholder = "Ej: Vuelto";
+      const idea = campo("La idea en una frase", el("textarea")); idea.maxLength = 160; idea.rows = 2; idea.placeholder = "Qué problema resuelve y para quién";
+      const et = campo("Etapa", el("select")); ETAPAS.forEach((n, i) => { const o = el("option", n); o.value = i; et.append(o); });
+      const lb = el("label", null, "interruptor"); const chk = el("input"); chk.type = "checkbox"; lb.append(chk, el("span", "Busco equipo (aparece una banderita en tu toldo)")); c.append(lb);
+      const que = campo("¿A quién buscas? (opcional)", el("input")); que.maxLength = 40; que.placeholder = "Ej: diseño, backend";
+      const row = el("div", null, "row");
+      row.append(boton("Abrir puesto", "btn--principal", () => {
+        const nombre = nom.value.trim().slice(0, 32), texto = idea.value.trim().slice(0, 160);
+        if (!nombre) { nom.focus(); return; } if (!texto) { idea.focus(); return; }
+        const usados = new Set(PUESTOS.map(p => p.slot)), slot = SLOTS.findIndex((_, i) => !usados.has(i));
+        if (slot < 0) { toast("No quedan puestos libres en la plaza."); return; }
+        const s = { id: Math.max(0, ...PUESTOS.map(p => p.id)) + 1, slot, chainId: null, nombre, idea: texto, etapa: Number(et.value), busca: chk.checked, buscaQue: que.value.trim().slice(0, 40),
+          builder: (RED && RED.direccion) || "", builderNombre: "Tú", mio: true, avances: [], opiniones: [] };
+        PUESTOS.push(s); guardarFeria(); buildScene(); document.activeElement?.blur?.();
+        toast("Tu puesto está abierto en la Feria de proyectos.", "social"); log(`Abriste tu puesto: ${nombre}`);
+        firmar("Puesto " + nombre, s, () => RED.abrirPuesto(nombre, texto, s.etapa, s.busca).then(async h => {
+          s.builder = RED.direccion || s.builder; try { s.chainId = await idDeMiPuesto(); } catch (e) {} return h;
+        }));
+        setTimeout(() => { // alguien de ejemplo pasa por tu puesto, para que puedas probar "Marcar útil"
+          s.opiniones.push({ autor: GENTE[1], texto: "Lo probé en el celular: se entiende la idea, pero no supe qué hacer después del primer paso. ¿Un botón que diga qué sigue?", fecha: Date.now(), util: false, que_hice: "", ejemplo: true });
+          guardarFeria(); toast(`Alguien dejó una opinión en ${nombre}.`, "social"); refrescarFeria();
+        }, 8000);
+        openStall(s);
+      }), boton("Cancelar", "btn--fantasma", () => $("card").hidden = true));
+      c.append(row);
+    });
+  }
+  async function idDeMiPuesto() {
+    const n = await RED.puestos();
+    for (const id of [n, n - 1]) { try { const p = await RED.puesto(id); if (p && (!p.builder || String(p.builder) === RED.direccion)) return id; } catch (e) {} }
+    return n;
+  }
+
+  // ----- noche de feria: el escenario muestra los 3 proyectos de la semana; un voto por cuenta -----
+  const votosDe = s => { if (NOCHE.votosRed) { const i = FERIA.finalistas.indexOf(s.id), mio = FERIA.voto === s.id && !(FERIA.votoItem && FERIA.votoItem.red === "red" && FERIA.votoItem.leido) ? 1 : 0; return Number(NOCHE.votosRed[i] || 0) + mio; } return FERIA.votos[s.id] || 0; };
+  function votar(s) {
+    if (FERIA.voto != null) return;
+    if (!enVivo()) { toast("La votación abre cuando se prende la plaza."); return; }
+    FERIA.voto = s.id; FERIA.votos[s.id] = (FERIA.votos[s.id] || 0) + 1; FERIA.votoItem = {}; guardarFeria();
+    toast(`Votaste por ${s.nombre}. Un voto por cuenta.`, "social");
+    firmar("Voto en la noche de feria", FERIA.votoItem, NOCHE.chainId != null && s.chainId != null ? () => RED.votar(NOCHE.chainId, s.chainId) : null)
+      .then(h => { if (h && NOCHE.chainId != null) RED.resultados(NOCHE.chainId).then(r => { NOCHE.votosRed = r; FERIA.votoItem.leido = true; guardarFeria(); refrescarFeria(); }).catch(() => {}); });
+    refrescarFeria();
+  }
+  function bloqueNoche(c) {
+    const vivo = enVivo(), box = el("div", null, "ev noche");
+    const head = el("div", null, "ev-head"); head.append(el("span", "Noche de feria", "ev-name"), el("span", vivo ? "En vivo" : "Próxima", "etq" + (vivo ? " etq--vivo" : " etq--proximo")));
+    box.append(head, el("p", textoCuenta(), "muted noche-cuenta"));
+    const fin = FERIA.finalistas.map(puestoPorId).filter(Boolean), total = fin.reduce((a, s) => a + votosDe(s), 0) || 1;
+    fin.forEach((s, i) => {
+      const g = el("div", null, "goal"), m = el("div", null, "medida");
+      m.append(el("span", (i + 1) + ". " + s.nombre + (FERIA.voto === s.id ? " · tu voto" : "")), el("b", votosDe(s) + " votos"));
+      const bar = el("div", null, "barra" + (FERIA.voto === s.id ? " barra--social" : "")); bar.style.setProperty("--p", votosDe(s) / total); bar.append(el("i"));
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${s.nombre}: ${votosDe(s)} votos`);
+      g.append(m, bar);
+      const fila = el("div", null, "row");
+      if (FERIA.voto == null) { const b = boton("Votar", "btn--social", () => votar(s)); b.disabled = !vivo; fila.append(b); }
+      fila.append(boton("Ver puesto", "btn--fantasma", () => openStall(s)));
+      g.append(fila); box.append(g);
+    });
+    if (FERIA.voto != null) { const p = el("p", "Ya votaste: un voto por cuenta. ", "muted"); p.append(sello(FERIA.votoItem)); box.append(p); }
+    else if (!vivo) box.append(el("p", "La votación abre cuando se prende la plaza.", "muted"));
+    if (!vivo) box.append(boton("Prender la plaza ahora (demo)", "btn--fantasma", () => { FERIA.forzada = true; guardarFeria(); tickFeria(); toast("La plaza se prendió: 3 proyectos en el escenario. Vota una vez.", "social"); refrescarFeria(); }));
+    else if (FERIA.forzada) box.append(boton("Volver al horario real", "btn--fantasma", () => { FERIA.forzada = false; guardarFeria(); tickFeria(); refrescarFeria(); }));
+    box.append(el("p", `Una vez a la semana, los jueves de ${NOCHE.desde}:00 a ${NOCHE.hasta}:00, la plaza se prende: 3 proyectos suben al escenario a mostrar su avance y cada cuenta vota una vez.`, "muted"));
+    c.append(box);
+  }
+  function openNoche(keep) {
+    const top = keep ? $("card").scrollTop : 0;
+    card(c => {
+      c.dataset.ficha = "noche";
+      c.append(el("h3", "Escenario"));
+      bloqueNoche(c);
+      const row = el("div", null, "row");
+      row.append(boton("Check-in del evento (QR)", "btn--fantasma", () => { if (!signedIn) openSignIn("Para hacer check-in primero crea tu cuenta."); else openDoor(ZONES[0]); }));
+      row.append(boton("Cerrar", "btn--fantasma", () => $("card").hidden = true));
+      c.append(row);
+    });
+    if (keep) $("card").scrollTop = top;
+  }
+
+  // ----- panel "Feria" -----
+  function renderFeria() {
+    const p = $("p-feria"); if (!p) return;
+    p.replaceChildren();
+    bloqueNoche(p);
+    const est = el("p", null, "muted red-feria");
+    if (feriaRed.ok === true) { est.append("Conectado al contrato en testnet: abrir puesto, opinar, marcar útil y votar se firman de verdad. "); }
+    else if (feriaRed.ok === false) est.append("Modo local: " + feriaRed.motivo + ". Lo que hagas queda en este navegador y cada acción muestra si se firmó en testnet.");
+    else est.append("Conectando con testnet…");
+    p.append(est);
+    const mio = PUESTOS.find(s => s.mio);
+    p.append(boton(mio ? "Ver mi puesto: " + mio.nombre : "Abrir mi puesto", mio ? "" : "btn--principal", () => mio ? openStall(mio) : openAbrirPuesto()));
+    p.append(el("h2", "Puestos (" + PUESTOS.length + ")", "rotulo"));
+    PUESTOS.forEach(s => {
+      const box = el("div", null, "ev");
+      const head = el("div", null, "ev-head"); head.append(el("span", s.nombre + (s.mio ? " (tuyo)" : ""), "ev-name"), el("span", ETAPAS[s.etapa] || "Idea", "etq etq--nivel"));
+      box.append(head, el("p", s.idea, "muted"));
+      const chips = el("div", null, "people");
+      if (s.busca) chips.append(el("span", "Busca equipo" + (s.buscaQue ? ": " + s.buscaQue : ""), "chip chip--ofrezco"));
+      chips.append(el("span", `${s.avances.length} avances · ${s.opiniones.length} opiniones · ${s.opiniones.filter(o => o.util).length} útiles`, "muted"));
+      box.append(chips);
+      const row = el("div", null, "row");
+      row.append(boton("Ver puesto", "", () => openStall(s)), boton("Ir al puesto", "btn--fantasma", () => { closeSheet(); tocarPuesto(s); }));
+      box.append(row); p.append(box);
+    });
+  }
+
+  // ----- lectura del contrato: si ya tiene puestos/feria desplegados, se usan -----
+  const fechaRed = f => { const n = Number(f || 0); return n > 1e12 ? n : n > 1e9 ? n * 1000 : Date.now(); };
+  async function syncFeria() {
+    if (!RED) { feriaRed.ok = false; feriaRed.motivo = "no cargó la conexión con testnet"; renderFeria(); return; }
+    try {
+      const cfg = await RED.listo;
+      const n = await RED.puestos();
+      feriaRed.ok = true;
+      const ids = Array.isArray(cfg.puestos) ? cfg.puestos.map(x => Number(x && x.id != null ? x.id : x)) : Array.from({ length: Math.min(n + 1, 12) }, (_, i) => i);
+      for (const id of ids) {
+        let p; try { p = await RED.puesto(id); } catch (e) { continue; }
+        if (!p) continue;
+        const nombre = String(p.nombre != null ? p.nombre : "Puesto " + id), builder = String(p.builder || "");
+        let s = PUESTOS.find(q => q.chainId === id) || PUESTOS.find(q => q.chainId == null && q.nombre.toLowerCase() === nombre.toLowerCase());
+        if (!s && builder && builder === RED.direccion) s = PUESTOS.find(q => q.mio && q.chainId == null);
+        if (!s) {
+          const usados = new Set(PUESTOS.map(q => q.slot)), slot = SLOTS.findIndex((_, i) => !usados.has(i)); if (slot < 0) continue;
+          s = { id: Math.max(0, ...PUESTOS.map(q => q.id)) + 1, slot, avances: [], opiniones: [], builderNombre: "Builder", ejemplo: false, mio: builder === RED.direccion };
+          PUESTOS.push(s);
+        }
+        Object.assign(s, { chainId: id, nombre, idea: String(p.idea != null ? p.idea : s.idea || ""), etapa: Math.min(3, Number(p.etapa != null ? p.etapa : s.etapa || 0)),
+          busca: !!(p.busca_equipo != null ? p.busca_equipo : s.busca), builder: builder || s.builder });
+        try { const ops = await RED.opiniones(id); if (ops && ops.length) s.opiniones = ops.map((o, i) => ({ autor: String(o.autor || ""), texto: String(o.texto || ""), fecha: fechaRed(o.fecha), util: !!o.util, que_hice: String(o.que_hice || ""), idx: i, red: "red", mia: String(o.autor || "") === RED.direccion })); } catch (e) {}
+        try { const avs = await RED.avances(id); if (avs && avs.length) s.avances = avs.map(a => ({ nota: String(a.nota || ""), fecha: fechaRed(a.fecha), red: "red" })); } catch (e) {}
+      }
+      let fid = cfg.feria != null ? Number(cfg.feria) : null;
+      if (fid == null) { try { const nf = await RED.ferias(); if (nf > 0) fid = nf; } catch (e) {} }
+      if (fid != null) {
+        try {
+          const f = await RED.feria(fid), lista = (f && (f.puestos || f[0])) || [];
+          const loc = lista.map(Number).map(cid => PUESTOS.find(q => q.chainId === cid)).filter(Boolean);
+          if (loc.length) { FERIA.finalistas = loc.map(q => q.id); NOCHE.chainId = fid; NOCHE.votosRed = await RED.resultados(fid).catch(() => null); }
+        } catch (e) {}
+      }
+      guardarFeria(); buildSceneSiListo();
+    } catch (e) { feriaRed.ok = false; feriaRed.motivo = corto(e); }
+    try { if (RED.direccion) repRed = await RED.reputacion(); } catch (e) {}
+    refrescarFeria();
+  }
+  function buildSceneSiListo() { try { buildScene(); } catch (e) {} }
+
   function openPerson(a) {
     if (a.visible === false) return card(c => {
       const x = el("button", "Cerrar", "btn btn--fantasma"); x.type = "button"; x.onclick = () => $("card").hidden = true;
@@ -953,7 +1469,7 @@
     if (k.counts) {
       const before = levelOf(me); me.eventConns++;
       const after = levelOf(me);
-      if (after > before) { log(`Subiste de nivel: ${LEVELS[after]}`); toast(`¡Subiste a ${LEVELS[after]}!` + (after >= 2 ? " La Sala builders se abrió." : ""), "social"); FX.destello(quien); FX.confeti(); return; }
+      if (after > before) { log(`Subiste de nivel: ${LEVELS[after]}`); toast(`¡Subiste a ${LEVELS[after]}!` + (after >= 2 ? " La Sala de reuniones se abrió." : ""), "social"); FX.destello(quien); FX.confeti(); return; }
     }
     toast(k.counts ? `${k.name} aceptó. +1 conexión en evento.` : `${k.name} aceptó. Conexión fuera de evento: no suma nivel.`, "social"); FX.destello(quien);
   }
@@ -970,7 +1486,7 @@
     card(c => {
       const lv = levelOf(me);
       c.append(el("h3", z.name), el("p", `Abre desde el nivel ${LEVELS[z.need]}. Hoy eres ${LEVELS[lv]}.`));
-      c.append(el("p", "Sube de nivel yendo a eventos y conectando con gente mientras estás ahí. Mira tu avance en \"Mi perfil\"."));
+      c.append(el("p", "Sube de nivel dejando opiniones que les sirvan a los builders de la feria. Mira tu avance en \"Mi perfil\"."));
       const x = el("button", "Entendido", "btn"); x.type = "button"; x.onclick = () => $("card").hidden = true;
       const row = el("div", null, "row"); row.append(x); c.append(row);
     });
@@ -1036,7 +1552,7 @@
       b.onclick = () => {
         if (!signedIn) log("Creaste tu cuenta con tu huella, sin costo para ti");
         signedIn = true; me.profile = { trabajo: inp.value.trim().slice(0, 80), busco, ofrezco }; saveProfile();
-        $("passport").textContent = "Mi perfil"; $("passport").classList.remove("btn--principal"); $("card").hidden = true; toast("Listo. Camina al Taller IA + Raven para hacer check-in."); sendPresence(); renderPanels();
+        $("passport").textContent = "Mi perfil"; $("passport").classList.remove("btn--principal"); $("card").hidden = true; toast("Listo. Camina al Escenario para hacer check-in."); sendPresence(); renderPanels();
         const z = zoneAt(Math.round(me.x), Math.round(me.y)); if (z?.id === "taller") openDoor(z);
       };
       const x = el("button", "Cerrar", "btn btn--fantasma"); x.type = "button"; x.onclick = () => $("card").hidden = true;
@@ -1097,7 +1613,7 @@
   if (signedIn) { $("passport").textContent = "Mi perfil"; $("passport").classList.remove("btn--principal"); }
   ["", ...TAGS].forEach(t => { const o = el("option", t || "Todos"); o.value = t; $("filtro").append(o); });
   $("filtro").addEventListener("change", e => { filterTag = e.target.value; renderPanels(); });
-  const tabs = ["juntos", "perfil", "log"];
+  const tabs = ["feria", "juntos", "perfil", "log"];
   tabs.forEach(t => $("t-" + t).addEventListener("click", () => tabs.forEach(u => { $("t-" + u).setAttribute("aria-selected", String(u === t)); $("p-" + u).hidden = u !== t; })));
 
   // ---------- panels ----------
@@ -1105,7 +1621,7 @@
     const ppl = everyone();
     const pj = $("j-list"); pj.replaceChildren();
     let best = null;
-    ZONES.filter(z => z.kind === "evento" || z.kind === "sala" || z.kind === "mural" || z.kind === "juego").forEach(z => {
+    ZONES.filter(z => z.kind !== undefined).forEach(z => {
       const inside = ppl.filter(a => zoneAt(Math.round(a.x), Math.round(a.y)) === z);
       const shown = inside.filter(a => a.isMe ? visible : a.visible !== false).filter(a => !filterTag || (a.isMe ? me.profile : a.profile)?.ofrezco?.includes(filterTag));
       const priv = inside.filter(a => a.isMe ? !visible : a.visible === false).length;
@@ -1122,11 +1638,11 @@
       box.append(chips); pj.append(box);
     });
     const promo = $("promo"); promo.replaceChildren();
-    if (best && best.n) { const b = el("b", best.n + (best.n === 1 ? " persona del Chapter está" : " personas del Chapter están")); promo.append(b, document.createTextNode(` juntas en ${best.z.name} ahora. Camina hasta allá para sumarte.`)); }
-    else promo.textContent = "La plaza está tranquila. Camina a un evento para hacer check-in.";
+    if (enVivo()) { promo.append(el("b", "Noche de feria en vivo:"), document.createTextNode(" 3 proyectos en el Escenario. Ve y vota una vez.")); }
+    else { promo.append(el("b", PUESTOS.length + " puestos abiertos."), document.createTextNode(" Pasa, prueba lo que están construyendo y deja tu opinión.")); }
 
     const lv = levelOf(me), goal = NEXT[lv];
-    const sig = JSON.stringify([lv, me.events.length, me.eventConns, me.aportes, me.profile, signedIn, connections.length, me.look, spritesOn]);
+    const sig = JSON.stringify([lv, me.utiles, feriaVer, repRed, me.events.length, me.eventConns, me.profile, signedIn, connections.length, me.look, spritesOn]);
     if (sig === renderPanels.sig) return;
     renderPanels.sig = sig;
     const pp = $("p-perfil"); pp.replaceChildren();
@@ -1135,16 +1651,21 @@
     const ol = el("ol", null, "niveles"); LEVELS.forEach((n, i) => { const li = el("li", n, i < lv ? "hecho" : i === lv ? "actual" : ""); if (i === lv) li.setAttribute("aria-current", "step"); ol.append(li); }); box.append(ol);
     if (goal) {
       box.append(el("span", "Para llegar a " + LEVELS[lv + 1] + ":", "muted"));
-      [["Eventos", me.events.length, goal[0]], ["Conexiones en eventos", me.eventConns, goal[1]], ["Aportes reconocidos", me.aportes, goal[2]]].forEach(([n, v, m]) => {
-        if (!m) return;
-        const g = el("div", null, "goal"); const s = el("div", null, "medida"); s.append(el("span", n), el("b", Math.min(v, m) + " / " + m));
-        const bar = el("div", null, "barra" + (n === "Conexiones en eventos" ? " barra--social" : "")); const fill = el("i"); bar.style.setProperty("--p", Math.min(1, v / m)); bar.append(fill);
-        bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${n}: ${Math.min(v, m)} de ${m}`);
-        g.append(s, bar); box.append(g);
-      });
-      if (goal[2] > me.aportes) box.append(el("p", "Los aportes los da el organizador cuando das una charla, muestras tu proyecto o ayudas a organizar.", "muted"));
+      const v = me.utiles, g = el("div", null, "goal"); const s = el("div", null, "medida"); s.append(el("span", "Opiniones útiles"), el("b", Math.min(v, goal) + " / " + goal));
+      const bar = el("div", null, "barra barra--social"); bar.style.setProperty("--p", Math.min(1, v / goal)); bar.append(el("i"));
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `Opiniones útiles: ${Math.min(v, goal)} de ${goal}`);
+      g.append(s, bar); box.append(g);
     } else box.append(el("p", "Nivel máximo.", "muted"));
+    box.append(el("p", "Subes de nivel cuando un builder marca tu opinión como útil y cuenta qué hizo con ella. Publicar, abrir un puesto o asistir no suma: suma ayudar a que otros construyan mejor.", "muted"));
+    if (repRed != null) box.append(el("p", "Reputación leída del contrato en testnet: " + repRed + (repRed === 1 ? " opinión útil" : " opiniones útiles") + ".", "muted"));
     pp.append(box);
+    const mias = PUESTOS.flatMap(p => p.opiniones.filter(o => o.mia).map(o => [p, o]));
+    pp.append(el("h2", "Mis opiniones (" + mias.length + ")", "rotulo"));
+    if (!mias.length) pp.append(el("p", "Todavía no opinas. Acércate a un puesto de la feria, prueba y cuéntale al builder qué mejorarías.", "muted"));
+    mias.forEach(([p, o]) => pp.append(el("p", `${p.nombre}: "${o.texto}"` + (o.util ? ` · útil ✓ · qué hizo: ${o.que_hice}` : " · esperando al builder"), "muted")));
+    const mio = PUESTOS.find(p => p.mio);
+    pp.append(el("h2", "Mi puesto", "rotulo"));
+    const bp = el("button", mio ? "Ver " + mio.nombre : "Abrir mi puesto", "btn"); bp.type = "button"; bp.onclick = () => mio ? openStall(mio) : openAbrirPuesto(); pp.append(bp);
     pp.append(el("h2", "Mi personaje", "rotulo"));
     if (spritesOn) { const lb = el("button", "Cambiar mi personaje", "btn"); lb.type = "button"; lb.onclick = openLook; pp.append(lookPreview(me.look), lb); }
     else pp.append(el("p", "No se pudieron cargar los personajes: se ven como figuras simples.", "muted"));
@@ -1155,9 +1676,6 @@
     } else {
       const e = el("button", "Entra con tu huella", "btn"); e.type = "button"; e.onclick = () => openSignIn(); pp.append(el("p", "Crea tu cuenta para mostrar en qué trabajas, qué buscas y qué ofreces.", "muted"), e);
     }
-    pp.append(el("h2", "Sellos de asistencia (" + me.events.length + ")", "rotulo"));
-    const ul = el("ul", null, "plain"); me.events.forEach(s => ul.append(el("li", s, "sello"))); pp.append(ul);
-    pp.append(el("p", "Los dos primeros son de ejemplo. Cada sello sale del check-in con el QR de la puerta y no se puede pasar a otra persona.", "muted"));
     pp.append(el("h2", "Conexiones (" + connections.length + ")", "rotulo"));
     if (!connections.length) pp.append(el("p", "Toca a una persona en la plaza para conectar.", "muted"));
     connections.forEach(k => pp.append(el("p", `${k.name} · ${k.where} · ${k.at}` + (k.counts ? " · suma nivel" : ""), "muted")));
@@ -1228,12 +1746,13 @@
       if (d <= sp) { p.x = p.tx; p.y = p.ty; } else { p.x += dx / d * sp; p.y += dy / d * sp; }
     });
     ballStep(dt, t); starsStep(); rayuelaStep();
-    checkZone();
+    checkZone(); puestosStep();
     if (W) draw();
-    if (t - panelAt > 700) { panelAt = t; renderPanels(); }
+    if (t - panelAt > 700) { panelAt = t; renderPanels(); tickFeria(); }
     requestAnimationFrame(frame);
   }
-  resize(); renderPanels(); log("Plaza abierta. Toca el suelo para caminar.");
+  resize(); renderPanels(); renderFeria(); tickFeria(); log("Plaza abierta. Pasa por los puestos de la feria y deja tu opinión.");
+  syncFeria();
   if (RED) { estadoRed(); setInterval(() => { if (!document.hidden) estadoRed(); }, 20000); }
   requestAnimationFrame(frame);
 })();

@@ -6,9 +6,16 @@
 window.TOUCHGRASS = {
   nombre: "Touchgrass",
   lema: "La plaza de la comunidad. Se prende cuando hay evento.",
-  origen: "Para la comunidad de Stellar Chile · proyecto independiente",
+  origen: "Para comunidades que se juntan en persona · proyecto independiente",
+  red: "Funciona sobre la red Stellar (testnet)",
   demo: true,
-  niveles: ["Recién llegado", "Visitante", "Vecino", "Constructor", "Referente"]
+  niveles: ["Recién llegado", "Visitante", "Vecino", "Constructor", "Referente"],
+  /* Base de datos (Supabase, proyecto "touchgrass", región sa-east-1).
+     La clave publicable es pública por diseño: la seguridad va en las políticas RLS de cada tabla. */
+  supabase: {
+    url: "https://ssxezsxlzqhquqogvfqa.supabase.co",
+    clave: "sb_publishable_bfnW0CZBpei4ABP5WuBahg_4t5kJ6JC"
+  }
 };
 document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", function () {

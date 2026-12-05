@@ -19,6 +19,7 @@
     u32: function (n) { return S.nativeToScVal(n, { type: "u32" }); },
     u64: function (n) { return S.nativeToScVal(BigInt(n), { type: "u64" }); },
     bool: function (b) { return S.nativeToScVal(!!b, { type: "bool" }); },
+    str: function (s) { return S.nativeToScVal(String(s), { type: "string" }); },
     bytes: function (u8) { return S.xdr.ScVal.scvBytes(u8); }
   };
 
@@ -118,6 +119,42 @@
     },
     visibilidad: function (visible) {
       return escribir("cambiar_visibilidad", function (k) { return [A.dir(k.publicKey()), A.u32(cfg.evento), A.bool(visible)]; });
-    }
+    },
+
+    /* ---- Feria de proyectos: puestos, opiniones, avances y noche de feria ----
+       Escrituras devuelven el hash de la tx; el id que retorna el contrato se lee
+       después (puestos()/ferias()) porque la fila de escritura solo guarda el hash. */
+    abrirPuesto: function (nombre, idea, etapa, buscaEquipo) {
+      return escribir("abrir_puesto", function (k) { return [A.dir(k.publicKey()), A.str(nombre), A.str(idea), A.u32(etapa), A.bool(buscaEquipo)]; });
+    },
+    mostrarAvance: function (puesto, nota) {
+      return escribir("mostrar_avance", function (k) { return [A.dir(k.publicKey()), A.u32(puesto), A.str(nota)]; });
+    },
+    opinar: function (puesto, texto) {
+      return escribir("opinar", function (k) { return [A.dir(k.publicKey()), A.u32(puesto), A.str(texto)]; });
+    },
+    marcarUtil: function (puesto, opinion, queHice) {
+      return escribir("marcar_util", function (k) { return [A.dir(k.publicKey()), A.u32(puesto), A.u32(opinion), A.str(queHice)]; });
+    },
+    crearFeria: function (puestos, inicio, fin) {
+      return escribir("crear_feria", function (k) {
+        return [A.dir(k.publicKey()), S.xdr.ScVal.scvVec(puestos.map(A.u32)), A.u64(inicio), A.u64(fin)];
+      });
+    },
+    votar: function (feria, puesto) {
+      return escribir("votar", function (k) { return [A.dir(k.publicKey()), A.u32(feria), A.u32(puesto)]; });
+    },
+    puesto: function (id) { return leer("puesto", [A.u32(id)]); },
+    puestos: async function () { return Number(await leer("puestos", [])); },
+    opiniones: function (puesto) { return leer("opiniones", [A.u32(puesto)]); },
+    avances: function (puesto) { return leer("avances", [A.u32(puesto)]); },
+    feria: function (id) { return leer("feria", [A.u32(id)]); },
+    resultados: async function (feria) { var r = await leer("resultados", [A.u32(feria)]); return (r || []).map(Number); },
+    reputacion: async function (persona) {
+      var g = persona || (kp && kp.publicKey());
+      if (!g) return 0;
+      return Number(await leer("reputacion", [A.dir(g)]));
+    },
+    ferias: async function () { return Number(await leer("ferias", [])); }
   };
 })();
